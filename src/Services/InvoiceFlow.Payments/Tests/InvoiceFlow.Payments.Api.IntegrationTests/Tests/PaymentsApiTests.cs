@@ -40,6 +40,7 @@ public sealed class PaymentsApiTests : IAsyncLifetime
     [
         [HttpMethod.Get, "/api/{tenantId}/payments"],
         [HttpMethod.Get, "/api/{tenantId}/payments/{paymentId}"],
+        [HttpMethod.Get, "/api/{tenantId}/payments/number/PAY-2025-000001"],
         [HttpMethod.Post, "/api/{tenantId}/payments"],
         [HttpMethod.Post, "/api/{tenantId}/payments/{paymentId}/Post"],
         [HttpMethod.Post, "/api/{tenantId}/payments/{paymentId}/allocations"]
@@ -98,6 +99,46 @@ public sealed class PaymentsApiTests : IAsyncLifetime
     public async Task GetById_returns_not_found_when_payment_does_not_exist()
     {
         var response = await _client.SendAsync(HttpMethod.Get, $"{BaseUrl}/{Guid.CreateVersion7()}", _paymentReadToken, TestContext.Current.CancellationToken);
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task GetByNumber_returns_payment_when_it_exists()
+    {
+        var payment = CreatePayment(_tenantId);
+        const string paymentNumber = "PAY-2025-000001";
+        payment.Post(
+            PaymentNumber.Create(paymentNumber),
+            new DateOnly(2025, 1, 2),
+            Guid.CreateVersion7(),
+            DateTimeOffset.Parse("2025-01-02T10:00:00Z"));
+        await _factory.SeedPaymentAsync(payment);
+
+        var response = await _client.SendAsync(
+            HttpMethod.Get,
+            $"{BaseUrl}/number/{paymentNumber}",
+            _paymentReadToken,
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<PaymentDto>(TestContext.Current.CancellationToken);
+        body.Should().NotBeNull();
+        body!.Id.Should().Be(payment.Id);
+        body.TenantId.Should().Be(_tenantId);
+        body.Number.Should().Be(paymentNumber);
+        body.Status.Should().Be(PaymentLifecycleStatus.Posted);
+        body.Amount.Should().Be(100m);
+    }
+
+    [Fact]
+    public async Task GetByNumber_returns_not_found_when_payment_does_not_exist()
+    {
+        var response = await _client.SendAsync(
+            HttpMethod.Get,
+            $"{BaseUrl}/number/PAY-2025-999999",
+            _paymentReadToken,
+            TestContext.Current.CancellationToken);
+
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 

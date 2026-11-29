@@ -77,4 +77,45 @@ public sealed class ProductsApiTests : IAsyncLifetime
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
+
+    [Fact]
+    public async Task GetByCode_WhenProductExists_Should_ReturnOk()
+    {
+        const string productCode = "TestProduct";
+        var productId = await _factory.InsertProductAsync(_tenantId, productCode);
+
+        var response = await _client.SendAsync(HttpMethod.Get, _baseUrl + $"code/{productCode}", _productAccessToken, TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var product = await response.Content.ReadFromJsonAsync<ProductDto>(TestContext.Current.CancellationToken);
+        product.Should().NotBeNull();
+        product!.Id.Should().Be(productId);
+        product.TenantId.Should().Be(_tenantId);
+        product.ProductCode.Should().Be(productCode);
+    }
+
+    [Fact]
+    public async Task GetByCode_WhenProductDoesNotExist_Should_ReturnNotFound()
+    {
+        var response = await _client.SendAsync(HttpMethod.Get, _baseUrl + "code/UnknownProduct", _productAccessToken, TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task GetByCode_WhenProductIsInactive_Should_ReturnNotFound()
+    {
+        const string productCode = "InactiveProduct";
+        var productId = await _factory.InsertProductAsync(_tenantId, productCode);
+        await _factory.DeactivateProductAsync(productId);
+
+        var response = await _client.SendAsync(
+            HttpMethod.Get,
+            _baseUrl + $"code/{productCode}",
+            _productAccessToken,
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
 }

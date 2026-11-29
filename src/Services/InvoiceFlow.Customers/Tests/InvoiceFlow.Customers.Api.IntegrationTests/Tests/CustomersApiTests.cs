@@ -46,6 +46,7 @@ public sealed class CustomersApiTests : IAsyncLifetime
     [
         [ HttpMethod.Get,    "/api/{tenantId}/customers" ],
         [ HttpMethod.Get,    "/api/{tenantId}/customers/{customerId}" ],
+        [ HttpMethod.Get,    "/api/{tenantId}/customers/code/TestCustomer" ],
         [ HttpMethod.Post,   "/api/{tenantId}/customers" ],
         [ HttpMethod.Patch,  "/api/{tenantId}/customers/{customerId}" ],
         [ HttpMethod.Post,   "/api/{tenantId}/customers/activate/{customerId}" ],
@@ -121,6 +122,57 @@ public sealed class CustomersApiTests : IAsyncLifetime
         var response = await _client.SendAsync(HttpMethod.Get, _baseUrl + Guid.CreateVersion7(), _customerAccessToken, TestContext.Current.CancellationToken);
 
         // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task GetByCode_WhenCustomerExists_Should_ReturnOk()
+    {
+        const string customerCode = "TestCustomer";
+        const string registrationNumber = "TestCustomer";
+        const string taxNumber = "TestCustomer";
+        var customerId = await _factory.InsertCustomerAsync(_tenantId, customerCode, registrationNumber, taxNumber);
+
+        var response = await _client.SendAsync(HttpMethod.Get, _baseUrl + $"code/{customerCode}", _customerAccessToken, TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var customer = await response.Content.ReadFromJsonAsync<CustomerDto>(TestContext.Current.CancellationToken);
+        customer.Should().NotBeNull();
+        customer!.Id.Should().Be(customerId);
+        customer.TenantId.Should().Be(_tenantId);
+        customer.Name.Should().Be($"Customer-{customerId:N}");
+        customer.CustomerCode.Should().Be(customerCode);
+        customer.CustomerTaxDetails.RegistrationNumber.Should().Be(registrationNumber);
+        customer.CustomerTaxDetails.TaxNumber.Should().Be(taxNumber);
+    }
+
+    [Fact]
+    public async Task GetByCode_WhenCustomerDoesNotExist_Should_ReturnNotFound()
+    {
+        var response = await _client.SendAsync(HttpMethod.Get, _baseUrl + "code/UnknownCustomer", _customerAccessToken, TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task GetByCode_WhenCustomerIsInactive_Should_ReturnNotFound()
+    {
+        const string customerCode = "InactiveCustomer";
+        var customerId = await _factory.InsertCustomerAsync(_tenantId, customerCode, "Registration", "TaxNumber");
+        var deactivateResponse = await _client.SendAsync(
+            HttpMethod.Delete,
+            _baseUrl + $"deactivate/{customerId}",
+            _customerAccessToken,
+            TestContext.Current.CancellationToken);
+        deactivateResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var response = await _client.SendAsync(
+            HttpMethod.Get,
+            _baseUrl + $"code/{customerCode}",
+            _customerAccessToken,
+            TestContext.Current.CancellationToken);
+
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 

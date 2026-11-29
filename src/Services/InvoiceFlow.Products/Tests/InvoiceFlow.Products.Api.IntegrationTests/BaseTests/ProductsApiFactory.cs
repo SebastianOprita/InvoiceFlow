@@ -117,6 +117,16 @@ public sealed class ProductsApiFactory
 
     }
 
+    internal async Task DeactivateProductAsync(Guid productId)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ProductsDbContext>();
+        var product = await db.Products.SingleAsync(x => x.Id == productId, TestContext.Current.CancellationToken);
+        var dateTimeProvider = scope.ServiceProvider.GetRequiredService<ISystemDateTimeProvider>();
+        product.Deactivate(dateTimeProvider.GetUtcNow());
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+    }
+
     private static Product CreateProduct(Guid tenantId, string productCode, DateTimeOffset dateTime)
     {
         return Product.Create(

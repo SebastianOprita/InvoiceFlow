@@ -1,9 +1,9 @@
-﻿using InvoiceFlow.BuildingBlocks.Application;
+using InvoiceFlow.BuildingBlocks.Application;
 using MediatR;
 
 namespace InvoiceFlow.Customers.Application;
 
-internal class GetCustomersQueryHandler(ICustomersRepository customersRepository) : IRequestHandler<GetCustomersQuery, Result<List<CustomerDto>>>
+internal sealed class GetCustomersQueryHandler(ICustomersRepository customersRepository) : IRequestHandler<GetCustomersQuery, Result<List<CustomerDto>>>
 {
     public async Task<Result<List<CustomerDto>>> Handle(GetCustomersQuery qry, CancellationToken cancellationToken)
     {

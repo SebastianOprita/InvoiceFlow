@@ -1,9 +1,10 @@
-﻿using InvoiceFlow.BuildingBlocks.Application;
+using InvoiceFlow.BuildingBlocks.Application;
 using MediatR;
 
 namespace InvoiceFlow.Customers.Application;
 
-internal class GetCustomerByIdQueryHandler(ICustomersRepository customersRepository) : IRequestHandler<GetCustomerByIdQuery, Result<CustomerDto>>
+internal sealed class GetCustomerByIdQueryHandler(ICustomersRepository customersRepository)
+    : IRequestHandler<GetCustomerByIdQuery, Result<CustomerDto>>
 {
     public async Task<Result<CustomerDto>> Handle(GetCustomerByIdQuery qry, CancellationToken cancellationToken)
     {

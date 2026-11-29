@@ -48,3 +48,7 @@ Content-Type: application/json
     "paymentTermDays":30
   }
 }
+
+###
+GET {{rootUrl}}/code/CUST001
+Authorization: Bearer {{login.response.body.$.accessToken}}

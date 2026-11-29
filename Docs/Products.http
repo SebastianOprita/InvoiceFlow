@@ -16,5 +16,9 @@ GET {{rootUrl}}
 Authorization: Bearer {{login.response.body.$.accessToken}}
 
 ###
-GET {{rootUrl}}/01a1733b-f88c-7485-8b3b-4a15052b96d5
+GET {{rootUrl}}/a32d76f6-75ae-41ab-858b-a5255e4aa7ed
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###
+GET {{rootUrl}}/code/product001
 Authorization: Bearer {{login.response.body.$.accessToken}}

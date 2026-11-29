@@ -18,3 +18,7 @@ Authorization: Bearer {{login.response.body.$.accessToken}}
 ###
 GET {{rootUrl}}/01a2221a-877e-7254-9e08-b3171cd7704b
 Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###
+GET {{rootUrl}}/number/INV-001
+Authorization: Bearer {{login.response.body.$.accessToken}}
