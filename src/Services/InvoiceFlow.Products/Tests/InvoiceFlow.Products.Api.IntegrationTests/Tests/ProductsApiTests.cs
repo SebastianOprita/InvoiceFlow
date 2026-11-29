@@ -102,4 +102,20 @@ public sealed class ProductsApiTests : IAsyncLifetime
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
+
+    [Fact]
+    public async Task GetByCode_WhenProductIsInactive_Should_ReturnNotFound()
+    {
+        const string productCode = "InactiveProduct";
+        var productId = await _factory.InsertProductAsync(_tenantId, productCode);
+        await _factory.DeactivateProductAsync(productId);
+
+        var response = await _client.SendAsync(
+            HttpMethod.Get,
+            _baseUrl + $"code/{productCode}",
+            _productAccessToken,
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
 }

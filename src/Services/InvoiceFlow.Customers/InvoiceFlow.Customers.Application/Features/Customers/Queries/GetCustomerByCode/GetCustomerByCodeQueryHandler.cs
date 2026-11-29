@@ -10,7 +10,7 @@ internal sealed class GetCustomerByCodeQueryHandler(ICustomersRepository custome
     public async Task<Result<CustomerDto>> Handle(GetCustomerByCodeQuery qry, CancellationToken cancellationToken)
     {
         var customerCode = CustomerCode.Create(qry.CustomerCode);
-        var customer = await customersRepository.GetCustomerByCodeAsync(qry.TenantId, customerCode, cancellationToken);
+        var customer = await customersRepository.GetActiveCustomerByCodeAsync(qry.TenantId, customerCode, cancellationToken);
 
         if (customer is null)
             return Result<CustomerDto>.Failure(ApplicationErrors.CustomerNotFound);

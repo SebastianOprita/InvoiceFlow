@@ -20,10 +20,12 @@ internal class CustomersRepository(CustomersDbContext dbContext) : ICustomersRep
             cancellationToken);
     }
 
-    public async Task<Customer?> GetCustomerByCodeAsync(Guid tenantId, CustomerCode customerCode, CancellationToken cancellationToken = default)
+    public async Task<Customer?> GetActiveCustomerByCodeAsync(Guid tenantId, CustomerCode customerCode, CancellationToken cancellationToken = default)
     {
         return await dbContext.Customers.AsNoTracking()
-            .FirstOrDefaultAsync(c => c.TenantId == tenantId && c.CustomerCode == customerCode,
+            .FirstOrDefaultAsync(c => c.TenantId == tenantId
+            && c.CustomerCode == customerCode
+            && c.IsActive == true,
             cancellationToken);
     }
 

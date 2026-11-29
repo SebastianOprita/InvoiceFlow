@@ -10,7 +10,7 @@ internal sealed class GetInvoiceByNumberQueryHandler(IInvoicesRepository invoice
     public async Task<Result<InvoiceDto>> Handle(GetInvoiceByNumberQuery qry, CancellationToken cancellationToken)
     {
         var invoiceNumber = InvoiceNumber.Create(qry.InvoiceNumber);
-        var invoice = await invoicesRepository.GetInvoiceByNumberAsync(qry.TenantId, invoiceNumber, cancellationToken);
+        var invoice = await invoicesRepository.GetIssuedInvoiceByNumberAsync(qry.TenantId, invoiceNumber, cancellationToken);
 
         if (invoice == null)
             return Result<InvoiceDto>.Failure(ApplicationErrors.InvoiceNotFound);

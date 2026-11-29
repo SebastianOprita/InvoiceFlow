@@ -156,6 +156,27 @@ public sealed class CustomersApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task GetByCode_WhenCustomerIsInactive_Should_ReturnNotFound()
+    {
+        const string customerCode = "InactiveCustomer";
+        var customerId = await _factory.InsertCustomerAsync(_tenantId, customerCode, "Registration", "TaxNumber");
+        var deactivateResponse = await _client.SendAsync(
+            HttpMethod.Delete,
+            _baseUrl + $"deactivate/{customerId}",
+            _customerAccessToken,
+            TestContext.Current.CancellationToken);
+        deactivateResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var response = await _client.SendAsync(
+            HttpMethod.Get,
+            _baseUrl + $"code/{customerCode}",
+            _customerAccessToken,
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task Create_Should_Return_Created()
     {
         // Arrange

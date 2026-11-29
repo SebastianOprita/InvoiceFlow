@@ -10,7 +10,7 @@ internal sealed class GetPaymentByNumberQueryHandler(IPaymentsRepository payment
     public async Task<Result<PaymentDto>> Handle(GetPaymentByNumberQuery qry, CancellationToken cancellationToken)
     {
         var paymentNumber = PaymentNumber.Create(qry.PaymentNumber);
-        var payment = await paymentsRepository.GetPaymentByNumberAsync(qry.TenantId, paymentNumber, cancellationToken);
+        var payment = await paymentsRepository.GetPostedPaymentByNumberAsync(qry.TenantId, paymentNumber, cancellationToken);
 
         if (payment == null)
             return Result<PaymentDto>.Failure(ApplicationErrors.PaymentNotFound);

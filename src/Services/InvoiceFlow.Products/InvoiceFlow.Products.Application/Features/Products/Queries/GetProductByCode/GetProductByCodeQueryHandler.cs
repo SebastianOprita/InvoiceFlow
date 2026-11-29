@@ -10,7 +10,7 @@ internal sealed class GetProductByCodeQueryHandler(IProductsRepository productsR
     public async Task<Result<ProductDto>> Handle(GetProductByCodeQuery qry, CancellationToken cancellationToken)
     {
         var productCode = ProductCode.Create(qry.ProductCode);
-        var product = await productsRepository.GetProductByCodeAsync(qry.TenantId, productCode, cancellationToken);
+        var product = await productsRepository.GetActiveProductByCodeAsync(qry.TenantId, productCode, cancellationToken);
 
         if (product is null)
             return Result<ProductDto>.Failure(ApplicationErrors.ProductNotFound);

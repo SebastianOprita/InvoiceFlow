@@ -19,7 +19,7 @@ public sealed class GetProductByCodeQueryHandlerTests
         var repository = new Mock<IProductsRepository>();
 
         repository
-            .Setup(x => x.GetProductByCodeAsync(
+            .Setup(x => x.GetActiveProductByCodeAsync(
                 tenantId,
                 ProductCode.Create(productCode),
                 cancellationToken))
@@ -36,7 +36,7 @@ public sealed class GetProductByCodeQueryHandlerTests
         result.Value.ProductCode.Should().Be(productCode);
         result.Value.ProductName.Should().Be("Product name");
 
-        repository.Verify(x => x.GetProductByCodeAsync(
+        repository.Verify(x => x.GetActiveProductByCodeAsync(
             tenantId,
             ProductCode.Create(productCode),
             cancellationToken), Times.Once);
@@ -52,7 +52,7 @@ public sealed class GetProductByCodeQueryHandlerTests
         var repository = new Mock<IProductsRepository>();
 
         repository
-            .Setup(x => x.GetProductByCodeAsync(
+            .Setup(x => x.GetActiveProductByCodeAsync(
                 tenantId,
                 ProductCode.Create(productCode),
                 cancellationToken))
@@ -66,7 +66,7 @@ public sealed class GetProductByCodeQueryHandlerTests
         result.IsSuccess.Should().BeFalse();
         result.Error.Should().Be(ApplicationErrors.ProductNotFound);
 
-        repository.Verify(x => x.GetProductByCodeAsync(
+        repository.Verify(x => x.GetActiveProductByCodeAsync(
             tenantId,
             ProductCode.Create(productCode),
             cancellationToken), Times.Once);

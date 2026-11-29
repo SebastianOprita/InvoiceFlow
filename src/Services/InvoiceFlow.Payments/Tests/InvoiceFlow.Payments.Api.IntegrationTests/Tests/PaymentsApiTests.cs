@@ -126,6 +126,7 @@ public sealed class PaymentsApiTests : IAsyncLifetime
         body!.Id.Should().Be(payment.Id);
         body.TenantId.Should().Be(_tenantId);
         body.Number.Should().Be(paymentNumber);
+        body.Status.Should().Be(PaymentLifecycleStatus.Posted);
         body.Amount.Should().Be(100m);
     }
 

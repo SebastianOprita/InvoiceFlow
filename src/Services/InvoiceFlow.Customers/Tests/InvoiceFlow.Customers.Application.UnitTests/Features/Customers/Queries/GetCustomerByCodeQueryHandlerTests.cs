@@ -27,7 +27,7 @@ public sealed class GetCustomerByCodeQueryHandlerTests
         const string customerCode = "CustomerCode";
         const string name = "CustomerName";
         var customer = TestConstants.Customer(_tenantId, customerId, name, _mockDateTimeProvider.Object.GetUtcNow());
-        _mockRepository.Setup(x => x.GetCustomerByCodeAsync(_tenantId, CustomerCode.Create(customerCode), CancellationToken.None))
+        _mockRepository.Setup(x => x.GetActiveCustomerByCodeAsync(_tenantId, CustomerCode.Create(customerCode), CancellationToken.None))
             .ReturnsAsync(customer);
 
         var result = await _handler.Handle(new GetCustomerByCodeQuery(_tenantId, customerCode), CancellationToken.None);
@@ -35,20 +35,20 @@ public sealed class GetCustomerByCodeQueryHandlerTests
         result.IsSuccess.Should().BeTrue();
         result.Value.Id.Should().Be(customerId);
         result.Value.Name.Should().Be(name);
-        _mockRepository.Verify(x => x.GetCustomerByCodeAsync(_tenantId, CustomerCode.Create(customerCode), CancellationToken.None), Times.Once);
+        _mockRepository.Verify(x => x.GetActiveCustomerByCodeAsync(_tenantId, CustomerCode.Create(customerCode), CancellationToken.None), Times.Once);
     }
 
     [Fact]
     public async Task Handle_WithUnknownCustomerCode_ShouldReturnCustomerNotFound()
     {
         const string customerCode = "UnknownCode";
-        _mockRepository.Setup(x => x.GetCustomerByCodeAsync(_tenantId, CustomerCode.Create(customerCode), CancellationToken.None))
+        _mockRepository.Setup(x => x.GetActiveCustomerByCodeAsync(_tenantId, CustomerCode.Create(customerCode), CancellationToken.None))
             .ReturnsAsync((Customer?)null);
 
         var result = await _handler.Handle(new GetCustomerByCodeQuery(_tenantId, customerCode), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
         result.Error.Code.Should().Be(ApplicationErrors.CustomerNotFound.Code);
-        _mockRepository.Verify(x => x.GetCustomerByCodeAsync(_tenantId, CustomerCode.Create(customerCode), CancellationToken.None), Times.Once);
+        _mockRepository.Verify(x => x.GetActiveCustomerByCodeAsync(_tenantId, CustomerCode.Create(customerCode), CancellationToken.None), Times.Once);
     }
 }

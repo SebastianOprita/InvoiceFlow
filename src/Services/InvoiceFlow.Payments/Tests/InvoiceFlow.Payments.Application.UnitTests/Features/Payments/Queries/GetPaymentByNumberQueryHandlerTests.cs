@@ -15,7 +15,7 @@ public sealed class GetPaymentByNumberQueryHandlerTests
         var paymentNumber = PaymentNumber.Create("PAY-001");
         payment.Post(paymentNumber, new DateOnly(2025, 1, 1), Guid.CreateVersion7(), DateTimeOffset.Parse("2025-01-02T00:00:00Z"));
         var repository = new Mock<IPaymentsRepository>();
-        repository.Setup(x => x.GetPaymentByNumberAsync(payment.TenantId, paymentNumber, CancellationToken.None))
+        repository.Setup(x => x.GetPostedPaymentByNumberAsync(payment.TenantId, paymentNumber, CancellationToken.None))
             .ReturnsAsync(payment);
 
         var result = await new GetPaymentByNumberQueryHandler(repository.Object)
@@ -24,7 +24,7 @@ public sealed class GetPaymentByNumberQueryHandlerTests
         result.IsSuccess.Should().BeTrue();
         result.Value!.Id.Should().Be(payment.Id);
         result.Value.Number.Should().Be(paymentNumber.Value);
-        repository.Verify(x => x.GetPaymentByNumberAsync(payment.TenantId, paymentNumber, CancellationToken.None), Times.Once);
+        repository.Verify(x => x.GetPostedPaymentByNumberAsync(payment.TenantId, paymentNumber, CancellationToken.None), Times.Once);
     }
 
     [Fact]
@@ -33,7 +33,7 @@ public sealed class GetPaymentByNumberQueryHandlerTests
         var tenantId = Guid.CreateVersion7();
         var paymentNumber = PaymentNumber.Create("PAY-404");
         var repository = new Mock<IPaymentsRepository>();
-        repository.Setup(x => x.GetPaymentByNumberAsync(tenantId, paymentNumber, CancellationToken.None))
+        repository.Setup(x => x.GetPostedPaymentByNumberAsync(tenantId, paymentNumber, CancellationToken.None))
             .ReturnsAsync((Payment?)null);
 
         var result = await new GetPaymentByNumberQueryHandler(repository.Object)
@@ -41,6 +41,6 @@ public sealed class GetPaymentByNumberQueryHandlerTests
 
         result.IsSuccess.Should().BeFalse();
         result.Error.Should().Be(ApplicationErrors.PaymentNotFound);
-        repository.Verify(x => x.GetPaymentByNumberAsync(tenantId, paymentNumber, CancellationToken.None), Times.Once);
+        repository.Verify(x => x.GetPostedPaymentByNumberAsync(tenantId, paymentNumber, CancellationToken.None), Times.Once);
     }
 }

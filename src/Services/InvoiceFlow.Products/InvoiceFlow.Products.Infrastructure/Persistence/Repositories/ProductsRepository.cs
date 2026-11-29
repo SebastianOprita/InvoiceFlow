@@ -20,10 +20,12 @@ internal class ProductsRepository(ProductsDbContext dbContext) : IProductsReposi
             cancellationToken);
     }
 
-    public async Task<Product?> GetProductByCodeAsync(Guid tenantId, ProductCode productCode, CancellationToken cancellationToken = default)
+    public async Task<Product?> GetActiveProductByCodeAsync(Guid tenantId, ProductCode productCode, CancellationToken cancellationToken = default)
     {
         return await dbContext.Products.AsNoTracking()
-            .FirstOrDefaultAsync(c => c.TenantId == tenantId && c.Code == productCode,
+            .FirstOrDefaultAsync(c => c.TenantId == tenantId
+            && c.Code == productCode
+            && c.IsActive == true,
             cancellationToken);
     }
 }

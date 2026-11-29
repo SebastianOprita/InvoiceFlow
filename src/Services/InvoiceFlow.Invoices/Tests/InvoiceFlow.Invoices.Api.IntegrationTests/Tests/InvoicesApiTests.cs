@@ -155,6 +155,7 @@ public sealed class InvoicesApiTests : IAsyncLifetime
         issuedInvoice!.Id.Should().Be(invoice.Id);
         issuedInvoice.TenantId.Should().Be(_tenantId);
         issuedInvoice.Number.Should().Be("INV-001");
+        issuedInvoice.Status.Should().Be(InvoiceStatus.Issued);
         issuedInvoice.CustomerCode.Should().Be("CUST001");
     }
 
