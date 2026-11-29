@@ -3,7 +3,7 @@ using MediatR;
 
 namespace InvoiceFlow.Payments.Application.Features.Payments.Queries.GetPaymentById;
 
-internal class GetPaymentByIdQueryHandler(IPaymentsRepository paymentsRepository)
+internal sealed class GetPaymentByIdQueryHandler(IPaymentsRepository paymentsRepository)
     : IRequestHandler<GetPaymentByIdQuery, Result<PaymentDto>>
 {
     public async Task<Result<PaymentDto>> Handle(GetPaymentByIdQuery qry, CancellationToken cancellationToken)

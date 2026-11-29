@@ -30,6 +30,13 @@ internal sealed class PaymentsRepository(
             cancellationToken);
     }
 
+    public async Task<Payment?> GetPaymentByNumberAsync(Guid tenantId, PaymentNumber paymentNumber, CancellationToken cancellationToken = default)
+    {
+        return await context.Payments.AsNoTracking()
+            .FirstOrDefaultAsync(c => c.TenantId == tenantId && c.Number == paymentNumber,
+            cancellationToken);
+    }
+
     public async Task<List<Payment>> GetAllPaymentsWithAllocationsAsync(Guid tenantId, CancellationToken cancellationToken = default)
     {
         return await context.Payments.AsNoTracking()

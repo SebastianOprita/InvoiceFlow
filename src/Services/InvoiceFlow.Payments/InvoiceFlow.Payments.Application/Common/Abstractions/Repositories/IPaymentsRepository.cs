@@ -6,6 +6,7 @@ public interface IPaymentsRepository
 {
     Task<Payment?> GetPaymentByIdAsync(Guid tenantId, Guid paymentId, CancellationToken cancellationToken = default);
     Task<Payment?> GetPaymentByIdWithAllocationsAsync(Guid tenantId, Guid paymentId, CancellationToken cancellationToken = default);
+    Task<Payment?> GetPaymentByNumberAsync(Guid tenantId, PaymentNumber paymentNumber, CancellationToken cancellationToken = default);
     Task<Payment?> GetTrackedPaymentByIdAsync(Guid tenantId, Guid paymentId, CancellationToken cancellationToken = default);
     Task<List<Payment>> GetAllPaymentsWithAllocationsAsync(Guid tenantId, CancellationToken cancellationToken = default);
     Task<Payment?> GetPaymentWithLockAsync(

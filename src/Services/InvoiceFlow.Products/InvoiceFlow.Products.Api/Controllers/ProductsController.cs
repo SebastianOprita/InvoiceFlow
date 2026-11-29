@@ -28,4 +28,13 @@ public class ProductsController(IMediator mediator) : ControllerBase
         var result = await mediator.Send(new GetProductByIdQuery(tenantId, productId), cancellationToken);
         return result.ToActionResult();
     }
+
+    [HttpGet("code/{productCode}")]
+    [TenantUserOrServiceClient]
+    [HasPermission(SystemPermissions.ProductRead)]
+    public async Task<IActionResult> GetByCode([FromRoute] Guid tenantId, [FromRoute] string productCode, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetProductByCodeQuery(tenantId, productCode), cancellationToken);
+        return result.ToActionResult();
+    }
 }

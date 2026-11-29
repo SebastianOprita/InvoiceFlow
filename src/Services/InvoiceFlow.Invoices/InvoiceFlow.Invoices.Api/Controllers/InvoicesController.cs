@@ -35,6 +35,15 @@ public class InvoicesController(IMediator mediator) : ControllerBase
         return result.ToActionResult();
     }
 
+    [HttpGet("number/{invoiceNumber}")]
+    [TenantUserOrServiceClient]
+    [HasPermission(SystemPermissions.InvoiceRead)]
+    public async Task<IActionResult> GetByNumber([FromRoute] Guid tenantId, [FromRoute] string invoiceNumber, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetInvoiceByNumberQuery(tenantId, invoiceNumber), cancellationToken);
+        return result.ToActionResult();
+    }
+
     [HttpPost]
     [TenantUserLogin]
     [HasPermission(SystemPermissions.InvoiceCreate)]

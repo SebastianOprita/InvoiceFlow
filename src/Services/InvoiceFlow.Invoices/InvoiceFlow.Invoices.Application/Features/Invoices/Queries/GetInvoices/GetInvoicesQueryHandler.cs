@@ -4,7 +4,7 @@ using MediatR;
 
 namespace InvoiceFlow.Invoices.Application;
 
-internal class GetInvoicesQueryHandler(IInvoicesRepository invoiceRepository)
+internal sealed class GetInvoicesQueryHandler(IInvoicesRepository invoiceRepository)
     : IRequestHandler<GetInvoicesQuery, Result<List<InvoiceDto>>>
 {
     public async Task<Result<List<InvoiceDto>>> Handle(GetInvoicesQuery qry, CancellationToken cancellationToken)

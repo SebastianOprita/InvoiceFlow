@@ -3,7 +3,7 @@ using MediatR;
 
 namespace InvoiceFlow.Products.Application;
 
-internal class GetProductByIdQueryHandler(IProductsRepository productsRepository) : IRequestHandler<GetProductByIdQuery, Result<ProductDto>>
+internal sealed class GetProductByIdQueryHandler(IProductsRepository productsRepository) : IRequestHandler<GetProductByIdQuery, Result<ProductDto>>
 {
     public async Task<Result<ProductDto>> Handle(GetProductByIdQuery qry, CancellationToken cancellationToken)
     {

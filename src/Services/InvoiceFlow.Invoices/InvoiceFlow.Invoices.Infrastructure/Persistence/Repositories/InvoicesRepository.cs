@@ -32,6 +32,14 @@ internal sealed class InvoicesRepository(
             cancellationToken);
     }
 
+    public async Task<Invoice?> GetInvoiceByNumberAsync(Guid tenantId, InvoiceNumber invoiceNumber, CancellationToken cancellationToken = default)
+    {
+        return await context.Invoices
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.TenantId == tenantId && c.Number == invoiceNumber,
+            cancellationToken);
+    }
+
     public async Task<List<Invoice>> GetAllInvoicesWithLinesAsync(Guid tenantId, CancellationToken cancellationToken = default)
     {
         return await context.Invoices

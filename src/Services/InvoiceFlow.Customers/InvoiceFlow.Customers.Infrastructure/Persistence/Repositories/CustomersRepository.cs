@@ -1,4 +1,4 @@
-﻿using InvoiceFlow.Customers.Application;
+using InvoiceFlow.Customers.Application;
 using InvoiceFlow.Customers.Domain;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,6 +17,13 @@ internal class CustomersRepository(CustomersDbContext dbContext) : ICustomersRep
     {
         return await dbContext.Customers.AsNoTracking()
             .FirstOrDefaultAsync(c => c.TenantId == tenantId && c.Id == customerId,
+            cancellationToken);
+    }
+
+    public async Task<Customer?> GetCustomerByCodeAsync(Guid tenantId, CustomerCode customerCode, CancellationToken cancellationToken = default)
+    {
+        return await dbContext.Customers.AsNoTracking()
+            .FirstOrDefaultAsync(c => c.TenantId == tenantId && c.CustomerCode == customerCode,
             cancellationToken);
     }
 

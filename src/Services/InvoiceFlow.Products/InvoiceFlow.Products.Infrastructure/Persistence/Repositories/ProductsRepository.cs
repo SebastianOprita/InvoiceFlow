@@ -13,10 +13,17 @@ internal class ProductsRepository(ProductsDbContext dbContext) : IProductsReposi
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<Product?> GetProductByIdAsync(Guid tenantId, Guid customerId, CancellationToken cancellationToken = default)
+    public async Task<Product?> GetProductByIdAsync(Guid tenantId, Guid productId, CancellationToken cancellationToken = default)
     {
         return await dbContext.Products.AsNoTracking()
-            .FirstOrDefaultAsync(c => c.TenantId == tenantId && c.Id == customerId,
+            .FirstOrDefaultAsync(c => c.TenantId == tenantId && c.Id == productId,
+            cancellationToken);
+    }
+
+    public async Task<Product?> GetProductByCodeAsync(Guid tenantId, ProductCode productCode, CancellationToken cancellationToken = default)
+    {
+        return await dbContext.Products.AsNoTracking()
+            .FirstOrDefaultAsync(c => c.TenantId == tenantId && c.Code == productCode,
             cancellationToken);
     }
 }

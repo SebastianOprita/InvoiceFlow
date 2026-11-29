@@ -40,6 +40,7 @@ public sealed class InvoicesApiTests : IAsyncLifetime
     [
         [HttpMethod.Get, "/api/{tenantId}/invoices"],
         [HttpMethod.Get, "/api/{tenantId}/invoices/{invoiceId}"],
+        [HttpMethod.Get, "/api/{tenantId}/invoices/number/INV-001"],
         [HttpMethod.Post, "/api/{tenantId}/invoices"],
         [HttpMethod.Post, "/api/{tenantId}/invoices/{invoiceId}/line"],
         [HttpMethod.Post, "/api/{tenantId}/invoices/{invoiceId}/Issue"]
@@ -122,6 +123,47 @@ public sealed class InvoicesApiTests : IAsyncLifetime
         var response = await _client.SendAsync(
             HttpMethod.Get,
             $"{BaseUrl}/{Guid.CreateVersion7()}",
+            _invoiceAccessToken,
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task GetByNumber_WhenInvoiceExists_Should_ReturnOk()
+    {
+        var invoice = await CreateInvoiceAsync();
+        var addLineResponse = await AddLineAsync(invoice.Id, "product001");
+        addLineResponse.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        var issueResponse = await _client.SendAsync(
+            HttpMethod.Post,
+            $"{BaseUrl}/{invoice.Id}/Issue",
+            _invoiceAccessToken,
+            TestContext.Current.CancellationToken);
+        issueResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var issuedInvoiceResponse = await _client.SendAsync(
+            HttpMethod.Get,
+            $"{BaseUrl}/number/INV-001",
+            _invoiceAccessToken,
+            TestContext.Current.CancellationToken);
+
+        issuedInvoiceResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var issuedInvoice = await issuedInvoiceResponse.Content.ReadFromJsonAsync<InvoiceDto>(TestContext.Current.CancellationToken);
+        issuedInvoice.Should().NotBeNull();
+        issuedInvoice!.Id.Should().Be(invoice.Id);
+        issuedInvoice.TenantId.Should().Be(_tenantId);
+        issuedInvoice.Number.Should().Be("INV-001");
+        issuedInvoice.CustomerCode.Should().Be("CUST001");
+    }
+
+    [Fact]
+    public async Task GetByNumber_WhenInvoiceDoesNotExist_Should_ReturnNotFound()
+    {
+        var response = await _client.SendAsync(
+            HttpMethod.Get,
+            $"{BaseUrl}/number/INV-404",
             _invoiceAccessToken,
             TestContext.Current.CancellationToken);
 

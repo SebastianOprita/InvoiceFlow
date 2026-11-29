@@ -29,6 +29,15 @@ public class CustomersController(IMediator mediator) : ControllerBase
         return result.ToActionResult();
     }
 
+    [HttpGet("code/{customerCode}")]
+    [TenantUserOrServiceClient]
+    [HasPermission(SystemPermissions.CustomerRead)]
+    public async Task<IActionResult> GetByCode([FromRoute] Guid tenantId, [FromRoute] string customerCode, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetCustomerByCodeQuery(tenantId, customerCode), cancellationToken);
+        return result.ToActionResult();
+    }
+
     [HttpPost]
     [TenantUserLogin]
     [HasPermission(SystemPermissions.CustomerCreate)]

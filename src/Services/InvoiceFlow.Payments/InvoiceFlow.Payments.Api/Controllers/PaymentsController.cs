@@ -36,6 +36,15 @@ public class PaymentsController(IMediator mediator) : ControllerBase
         return result.ToActionResult();
     }
 
+    [HttpGet("number/{paymentNumber}")]
+    [TenantUserOrServiceClient]
+    [HasPermission(SystemPermissions.PaymentRead)]
+    public async Task<IActionResult> GetByNumber([FromRoute] Guid tenantId, [FromRoute] string paymentNumber, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetPaymentByNumberQuery(tenantId, paymentNumber), cancellationToken);
+        return result.ToActionResult();
+    }
+
     [HttpPost]
     [TenantUserLogin]
     [HasPermission(SystemPermissions.PaymentCreate)]

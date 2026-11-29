@@ -18,3 +18,8 @@ Authorization: Bearer {{login.response.body.$.accessToken}}
 ###
 GET {{rootUrl}}/d1f3e3f0-e634-470b-b9c1-cc0c7559dc0a
 Authorization: Bearer {{login.response.body.$.accessToken}}
+
+
+###
+GET {{rootUrl}}/number/PAY-2025-000001
+Authorization: Bearer {{login.response.body.$.accessToken}}
