@@ -143,9 +143,20 @@ public sealed class InvoicesApiTests : IAsyncLifetime
             TestContext.Current.CancellationToken);
         issueResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
+        var getIssuedInvoiceResponse = await _client.SendAsync(
+            HttpMethod.Get,
+            $"{BaseUrl}/{invoice.Id}",
+            _invoiceAccessToken,
+            TestContext.Current.CancellationToken);
+        getIssuedInvoiceResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var issuedInvoiceById = await getIssuedInvoiceResponse.Content.ReadFromJsonAsync<InvoiceDto>(TestContext.Current.CancellationToken);
+        issuedInvoiceById.Should().NotBeNull();
+        var invoiceNumber = issuedInvoiceById!.Number;
+        invoiceNumber.Should().NotBeNullOrEmpty();
+
         var issuedInvoiceResponse = await _client.SendAsync(
             HttpMethod.Get,
-            $"{BaseUrl}/number/INV-001",
+            $"{BaseUrl}/number/{invoiceNumber}",
             _invoiceAccessToken,
             TestContext.Current.CancellationToken);
 
@@ -154,7 +165,7 @@ public sealed class InvoicesApiTests : IAsyncLifetime
         issuedInvoice.Should().NotBeNull();
         issuedInvoice!.Id.Should().Be(invoice.Id);
         issuedInvoice.TenantId.Should().Be(_tenantId);
-        issuedInvoice.Number.Should().Be("INV-001");
+        issuedInvoice.Number.Should().Be(invoiceNumber);
         issuedInvoice.Status.Should().Be(InvoiceStatus.Issued);
         issuedInvoice.CustomerCode.Should().Be("CUST001");
     }

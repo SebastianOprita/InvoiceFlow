@@ -33,6 +33,7 @@ public sealed class GetCustomerByCodeQueryHandlerTests
         var result = await _handler.Handle(new GetCustomerByCodeQuery(_tenantId, customerCode), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
+        result.Value.Should().NotBeNull();
         result.Value.Id.Should().Be(customerId);
         result.Value.Name.Should().Be(name);
         _mockRepository.Verify(x => x.GetActiveCustomerByCodeAsync(_tenantId, CustomerCode.Create(customerCode), CancellationToken.None), Times.Once);
@@ -48,6 +49,7 @@ public sealed class GetCustomerByCodeQueryHandlerTests
         var result = await _handler.Handle(new GetCustomerByCodeQuery(_tenantId, customerCode), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
+        result.Error.Should().NotBeNull();
         result.Error.Code.Should().Be(ApplicationErrors.CustomerNotFound.Code);
         _mockRepository.Verify(x => x.GetActiveCustomerByCodeAsync(_tenantId, CustomerCode.Create(customerCode), CancellationToken.None), Times.Once);
     }
