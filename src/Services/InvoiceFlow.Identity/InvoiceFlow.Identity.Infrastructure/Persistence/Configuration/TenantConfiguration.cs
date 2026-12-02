@@ -40,6 +40,15 @@ public sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
 
         builder.Property(x => x.UpdatedAtUtc);
 
+        builder.Property(x => x.TimeZoneId)
+            .HasConversion(
+                timeZoneId => timeZoneId.Value,
+                value => TimeZoneId.Create(value))
+            .HasColumnName("TimeZoneId")
+            .HasMaxLength(TimeZoneId.MaxLength)
+            .IsUnicode(false)
+            .IsRequired();
+
         builder.Property<byte[]>("RowVersion")
             .IsRowVersion();
 

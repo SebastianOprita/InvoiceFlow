@@ -96,6 +96,6 @@ public class UpdateTenantCommandHandlerTests
 
     private Tenant CreateTenant(Guid tenantId, TenantName name)
     {
-        return Tenant.Create(tenantId, name, TenantSlug.Create("new-slug"), _mockDateTimeProvider.Object.GetUtcNow());
+        return Tenant.Create(tenantId, name, TenantSlug.Create("new-slug"), TimeZoneId.Create("Europe/Bucharest"), _mockDateTimeProvider.Object.GetUtcNow());
     }
 }

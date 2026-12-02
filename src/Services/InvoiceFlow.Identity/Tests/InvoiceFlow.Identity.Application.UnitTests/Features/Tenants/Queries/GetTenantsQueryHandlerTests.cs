@@ -29,11 +29,13 @@ public sealed class GetTenantsQueryHandlerTests
                 Guid.CreateVersion7(),
                 TenantName.Create("tenant1"),
                 TenantSlug.Create("tenant1"),
+                TimeZoneId.Create("Europe/Bucharest"),
                 _mockDateTimeProvider.Object.GetUtcNow()),
             Tenant.Create(
                 Guid.CreateVersion7(),
                 TenantName.Create("tenant2"),
                 TenantSlug.Create("tenant2"),
+                TimeZoneId.Create("Europe/Bucharest"),
                 _mockDateTimeProvider.Object.GetUtcNow()),
         };
 

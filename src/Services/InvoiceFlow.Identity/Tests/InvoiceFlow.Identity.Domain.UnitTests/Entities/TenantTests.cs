@@ -16,11 +16,13 @@ public class TenantTests
         var name = TenantName.Create("Acme");
         var slug = TenantSlug.Create("acme");
 
-        var tenant = Tenant.Create(TenantId, name, slug, CreatedAtUtc);
+        var timeZoneId = TimeZoneId.Create("Europe/Bucharest");
+        var tenant = Tenant.Create(TenantId, name, slug, timeZoneId, CreatedAtUtc);
 
         tenant.Id.Should().Be(TenantId);
         tenant.Name.Should().Be(name);
         tenant.Slug.Should().Be(slug);
+        tenant.TimeZoneId.Should().Be(timeZoneId);
         tenant.IsActive.Should().BeTrue();
         tenant.CreatedAtUtc.Should().Be(CreatedAtUtc);
         tenant.UpdatedAtUtc.Should().BeNull();
@@ -33,6 +35,7 @@ public class TenantTests
             Guid.Empty,
             TenantName.Create("Acme"),
             TenantSlug.Create("acme"),
+            TimeZoneId.Create("Europe/Bucharest"),
             CreatedAtUtc);
 
         act.Should()
@@ -47,6 +50,7 @@ public class TenantTests
             TenantId,
             TenantName.Create("Acme"),
             TenantSlug.Create("acme"),
+            TimeZoneId.Create("Europe/Bucharest"),
             default);
 
         act.Should()
@@ -172,6 +176,7 @@ public class TenantTests
             TenantId,
             name ?? TenantName.Create("Acme"),
             TenantSlug.Create("acme"),
+            TimeZoneId.Create("Europe/Bucharest"),
             CreatedAtUtc);
     }
 }

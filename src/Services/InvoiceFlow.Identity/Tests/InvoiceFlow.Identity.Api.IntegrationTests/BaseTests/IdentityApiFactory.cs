@@ -120,6 +120,7 @@ public sealed class IdentityApiFactory
             Guid.CreateVersion7(),
             TenantName.Create("TestTenant"),
             TenantSlug.Create("test-tenant"),
+            TimeZoneId.Create("Europe/Bucharest"),
             dateTimeProvider.GetUtcNow()
         );
         db.Tenants.Add(tenant);
@@ -205,6 +206,7 @@ public sealed class IdentityApiFactory
             Guid.CreateVersion7(),
             TenantName.Create(name),
             TenantSlug.Create(slug),
+            TimeZoneId.Create("Europe/Bucharest"),
             dateTimeProvider.GetUtcNow()
         );
         if (isActive.HasValue && !isActive.Value)

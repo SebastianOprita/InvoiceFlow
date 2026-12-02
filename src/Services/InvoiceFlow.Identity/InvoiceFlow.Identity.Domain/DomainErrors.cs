@@ -42,4 +42,6 @@ public static partial class DomainErrors
     public static readonly DomainError RevokedAtUtcInvalid = new("revokedAtUtc.invalid", "Revocation time cannot be earlier than creation time.");
     public static readonly DomainError RefreshTokensRevoked = new("refreshTokens.revoked", "Cannot rotate a revoked refresh token.");
     public static readonly DomainError RefreshTokensExpired = new("refreshTokens.expired", "Cannot rotate an expired refresh token.");
+    public static readonly DomainError TenantTimeZoneRequired = new("timeZoneId.required", "Tenant time zone ID is required.");
+    public static readonly DomainError TenantTimeZoneInvalid = new("timeZoneId.invalid", "Tenant time zone ID must be a valid IANA time zone identifier.");
 }

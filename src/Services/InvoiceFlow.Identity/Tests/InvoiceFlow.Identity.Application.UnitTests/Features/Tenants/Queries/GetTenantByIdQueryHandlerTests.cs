@@ -30,6 +30,7 @@ public class GetTenantByIdQueryHandlerTests
             tenantId,
             TenantName.Create("tenant1"),
             TenantSlug.Create("tenant1"),
+            TimeZoneId.Create("Europe/Bucharest"),
             _mockDateTimeProvider.Object.GetUtcNow());
 
         var query = new GetTenantByIdQuery(tenantId);

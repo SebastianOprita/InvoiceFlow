@@ -21,6 +21,7 @@ public sealed class TenantMapperTests
         dto.Id.Should().Be(tenant.Id);
         dto.Name.Should().Be(tenant.Name.Value);
         dto.Slug.Should().Be(tenant.Slug.Value);
+        dto.TimeZoneId.Should().Be("Europe/Bucharest");
         dto.IsActive.Should().BeTrue();
         dto.CreatedAtUtc.Should().Be(createdAtUtc);
         dto.UpdatedAtUtc.Should().BeNull();
@@ -70,6 +71,7 @@ public sealed class TenantMapperTests
             id: Guid.CreateVersion7(),
             name: TenantName.Create("Test Tenant"),
             slug: TenantSlug.Create("test-tenant"),
+            timeZoneId: TimeZoneId.Create("Europe/Bucharest"),
             createdAtUtc: createdAtUtc ?? new DateTimeOffset(2024, 1, 1, 10, 0, 0, TimeSpan.Zero));
     }
 }

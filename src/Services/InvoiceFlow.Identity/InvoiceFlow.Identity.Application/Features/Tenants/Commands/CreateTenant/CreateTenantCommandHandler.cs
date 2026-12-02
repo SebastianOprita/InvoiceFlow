@@ -1,4 +1,4 @@
-﻿using InvoiceFlow.BuildingBlocks.Application;
+using InvoiceFlow.BuildingBlocks.Application;
 using InvoiceFlow.Identity.Domain;
 using MediatR;
 
@@ -21,6 +21,7 @@ internal class CreateTenantCommandHandler(
             Guid.CreateVersion7(),
             TenantName.Create(cmd.Name),
             TenantSlug.Create(cmd.Slug),
+            TimeZoneId.Create(cmd.TimeZoneId),
             dateTimeProvider.GetUtcNow());
 
         tenantsRepository.AddTenant(tenant);
