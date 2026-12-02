@@ -1,4 +1,4 @@
-﻿using InvoiceFlow.Identity.Domain;
+using InvoiceFlow.Identity.Domain;
 
 namespace InvoiceFlow.Identity.Application;
 
@@ -12,6 +12,7 @@ public static class TenantMapper
             Name = tenant.Name.Value,
             Slug = tenant.Slug.Value,
             IsActive = tenant.IsActive,
+            TimeZoneId = tenant.TimeZoneId.Value,
             CreatedAtUtc = tenant.CreatedAtUtc,
             UpdatedAtUtc = tenant.UpdatedAtUtc
         };

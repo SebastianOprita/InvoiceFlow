@@ -8,7 +8,8 @@ public static class Mapper
     {
         return new CreateTenantCommand(
             request.Name,
-            request.Slug
+            request.Slug,
+            request.TimeZoneId
         );
     }
 
@@ -17,6 +18,14 @@ public static class Mapper
         return new UpdateTenantCommand(
             tenantId,
             request.Name
+        );
+    }
+
+    public static ChangeTenantTimeZoneIdCommand ToCommand(this ChangeTenantTimeZoneIdRequest request, Guid tenantId)
+    {
+        return new ChangeTenantTimeZoneIdCommand(
+            tenantId,
+            request.TimeZoneId
         );
     }
 

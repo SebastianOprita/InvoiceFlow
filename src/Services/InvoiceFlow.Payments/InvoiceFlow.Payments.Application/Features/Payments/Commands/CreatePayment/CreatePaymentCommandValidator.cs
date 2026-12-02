@@ -1,5 +1,4 @@
 using FluentValidation;
-using InvoiceFlow.BuildingBlocks.Domain;
 using InvoiceFlow.Payments.Domain;
 
 namespace InvoiceFlow.Payments.Application.Features.Payments.Commands.CreatePayment;
@@ -12,41 +11,15 @@ internal sealed class CreatePaymentCommandValidator : AbstractValidator<CreatePa
         RuleFor(x => x.TenantId).NotEmpty();
         RuleFor(x => x.CustomerCode).NotEmpty().MaximumLength(36);
         RuleFor(x => x.CurrencyCode)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .Must(BeSupportedCurrency)
-            .WithMessage("CurrencyCode must be a supported ISO 4217 currency code.");
+            .ValidCurrencyCode();
         RuleFor(x => x.Amount)
+            .Cascade(CascadeMode.Stop)
             .GreaterThan(0m)
-            .Must((command, amount) => HaveValidCurrencyPrecision(command, amount))
-            .WithMessage("Amount has more decimal places than the currency allows.");
+            .ValidCurrencyPrecision(x => x.CurrencyCode);
         RuleFor(x => x.PaymentMethod).IsInEnum();
         RuleFor(x => x.Reference).MaximumLength(PaymentReference.MaxLength);
         RuleFor(x => x.Notes).MaximumLength(PaymentNotes.MaxLength);
-    }
-
-    private static bool BeSupportedCurrency(string? value)
-    {
-        try
-        {
-            _ = CurrencyCode.Create(value!);
-            return true;
-        }
-        catch (DomainException)
-        {
-            return false;
-        }
-    }
-
-    private static bool HaveValidCurrencyPrecision(CreatePaymentCommand command, decimal amount)
-    {
-        try
-        {
-            var currency = CurrencyCode.Create(command.CurrencyCode);
-            return amount == decimal.Round(amount, currency.DecimalPlaces, MidpointRounding.ToEven);
-        }
-        catch (DomainException)
-        {
-            return true; // CurrencyCode has its own validation error.
-        }
     }
 }

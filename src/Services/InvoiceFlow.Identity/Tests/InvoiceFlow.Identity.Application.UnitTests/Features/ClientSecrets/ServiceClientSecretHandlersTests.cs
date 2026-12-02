@@ -161,7 +161,7 @@ public sealed class ServiceClientSecretHandlersTests
         var clients = new Mock<IServiceClientsRepository>();
         clients.Setup(x => x.GetTrackedServiceClientByIdAsync(client.Id, It.IsAny<CancellationToken>())).ReturnsAsync(client);
         var tenants = new Mock<ITenantsRepository>();
-        var tenant = Tenant.Create(tenantId, TenantName.Create("Tenant"), TenantSlug.Create("tenant"), Now);
+        var tenant = Tenant.Create(tenantId, TenantName.Create("Tenant"), TenantSlug.Create("tenant"), TimeZoneId.Create("Europe/Bucharest"), Now);
         tenants.Setup(x => x.GetTenantByIdAsync(tenantId, It.IsAny<CancellationToken>())).ReturnsAsync(tenant);
         var unit = new Mock<IUnitOfWork>();
         unit.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(Result.Success());
@@ -208,7 +208,7 @@ public sealed class ServiceClientSecretHandlersTests
         var organizations = new Mock<IOrganizationsRepository>();
         organizations.Setup(x => x.GetOrganizationByIdAsync(organization.Id, It.IsAny<CancellationToken>())).ReturnsAsync(organization);
         var tenants = new Mock<ITenantsRepository>();
-        var tenant = Tenant.Create(tenantId, TenantName.Create("Tenant"), TenantSlug.Create("tenant"), Now);
+        var tenant = Tenant.Create(tenantId, TenantName.Create("Tenant"), TenantSlug.Create("tenant"), TimeZoneId.Create("Europe/Bucharest"), Now);
         tenants.Setup(x => x.GetTenantByIdAsync(tenantId, It.IsAny<CancellationToken>())).ReturnsAsync(tenant);
         var secrets = new Mock<IServiceClientSecretService>();
         secrets.Setup(x => x.Verify("clear-secret", hash)).Returns(true);
@@ -238,7 +238,7 @@ public sealed class ServiceClientSecretHandlersTests
         var organizations = new Mock<IOrganizationsRepository>();
         organizations.Setup(x => x.GetOrganizationByIdAsync(organization.Id, It.IsAny<CancellationToken>())).ReturnsAsync(organization);
         var tenants = new Mock<ITenantsRepository>();
-        var tenant = Tenant.Create(tenantId, TenantName.Create("Tenant"), TenantSlug.Create("tenant"), Now);
+        var tenant = Tenant.Create(tenantId, TenantName.Create("Tenant"), TenantSlug.Create("tenant"), TimeZoneId.Create("Europe/Bucharest"), Now);
         tenants.Setup(x => x.GetTenantByIdAsync(tenantId, It.IsAny<CancellationToken>())).ReturnsAsync(tenant);
         var secrets = new Mock<IServiceClientSecretService>();
         secrets.Setup(x => x.Verify("bad-secret", hash)).Returns(false);

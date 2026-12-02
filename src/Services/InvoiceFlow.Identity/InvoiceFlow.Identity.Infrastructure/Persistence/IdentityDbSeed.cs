@@ -13,6 +13,7 @@ public static class IdentityDbSeed
             Guid.Parse("f305e3f0-e634-470b-b9c1-cc0c7559dc0a"),
             TenantName.Create("Default Tenant"),
             TenantSlug.Create("default-tenant"),
+            TimeZoneId.Create("Europe/Bucharest"),
             dateTimeProvider.GetUtcNow());
 
         var user = User.Create(

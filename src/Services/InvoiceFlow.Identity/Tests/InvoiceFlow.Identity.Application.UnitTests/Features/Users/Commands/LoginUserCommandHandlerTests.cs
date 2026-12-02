@@ -609,6 +609,7 @@ public sealed class LoginUserCommandHandlerTests
             tenantId,
             TenantName.Create("Test Tenant"),
             TenantSlug.Create("test-tenant"),
+            TimeZoneId.Create("Europe/Bucharest"),
             _mockDateTimeProvider.Object.GetUtcNow());
     }
 

@@ -234,7 +234,8 @@ public sealed class TenantsControllerTests : IAsyncLifetime
         return new CreateTenantRequest
         (
             name,
-            slug
+            slug,
+            "Europe/Bucharest"
         );
     }
 }

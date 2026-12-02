@@ -32,7 +32,7 @@ public class CreateTenantCommandHandlerTests
             .ReturnsAsync(true);
 
         var result = await _sut.Handle(
-            new CreateTenantCommand("Test Tenant", slug),
+            new CreateTenantCommand("Test Tenant", slug, "Europe/Bucharest"),
             TestContext.Current.CancellationToken);
 
         result.IsFailure.Should().BeTrue();
@@ -49,6 +49,7 @@ public class CreateTenantCommandHandlerTests
     {
         var name = "Test Tenant";
         var slug = "test-tenant";
+        var timeZoneId = "Europe/Bucharest";
 
         _tenantsRepository
             .Setup(x => x.ExistsBySlugAsync(TenantSlug.Create(slug), TestContext.Current.CancellationToken))
@@ -59,17 +60,19 @@ public class CreateTenantCommandHandlerTests
             .ReturnsAsync(Result.Success());
 
         var result = await _sut.Handle(
-            new CreateTenantCommand(name, slug),
+            new CreateTenantCommand(name, slug, timeZoneId),
             TestContext.Current.CancellationToken);
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Should().NotBeNull();
         result.Value.Name.Should().Be(name);
         result.Value.Slug.Should().Be(slug);
+        result.Value.TimeZoneId.Should().Be(timeZoneId);
         _tenantsRepository.Verify(
             x => x.AddTenant(It.Is<Tenant>(t =>
                 t.Name.Value == name &&
-                t.Slug.Value == slug)),
+                t.Slug.Value == slug &&
+                t.TimeZoneId.Value == timeZoneId)),
             Times.Once);
 
         _unitOfWork.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
@@ -92,7 +95,7 @@ public class CreateTenantCommandHandlerTests
             .ReturnsAsync(Result.Success());
 
         await _sut.Handle(
-            new CreateTenantCommand(name, slug),
+            new CreateTenantCommand(name, slug, "Europe/Bucharest"),
             cts.Token);
 
         _unitOfWork.Verify(x => x.SaveChangesAsync(cts.Token), Times.Once);

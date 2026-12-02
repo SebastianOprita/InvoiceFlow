@@ -132,6 +132,6 @@ public class ActivateTenantCommandHandlerTests
     private Tenant CreateTenant(Guid tenantId)
     {
         var tenant = Guid.CreateVersion7();
-        return Tenant.Create(tenantId, TenantName.Create("TestTenant" + tenant), TenantSlug.Create("tenant-" + tenant), _mockDateTimeProvider.Object.GetUtcNow());
+        return Tenant.Create(tenantId, TenantName.Create("TestTenant" + tenant), TenantSlug.Create("tenant-" + tenant), TimeZoneId.Create("Europe/Bucharest"), _mockDateTimeProvider.Object.GetUtcNow());
     }
 }

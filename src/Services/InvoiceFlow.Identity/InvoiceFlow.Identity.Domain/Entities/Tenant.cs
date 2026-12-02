@@ -1,4 +1,4 @@
-﻿using InvoiceFlow.BuildingBlocks.Domain;
+using InvoiceFlow.BuildingBlocks.Domain;
 
 namespace InvoiceFlow.Identity.Domain;
 
@@ -8,6 +8,7 @@ public sealed class Tenant
     public TenantName Name { get; private set; }
     public TenantSlug Slug { get; private set; }
     public bool IsActive { get; private set; }
+    public TimeZoneId TimeZoneId { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; private set; }
     public DateTimeOffset? UpdatedAtUtc { get; private set; }
 
@@ -19,11 +20,13 @@ public sealed class Tenant
         Guid id,
         TenantName name,
         TenantSlug slug,
+        TimeZoneId timeZoneId,
         DateTimeOffset createdAtUtc)
     {
         Id = id;
         Name = name;
         Slug = slug;
+        TimeZoneId = timeZoneId;
         IsActive = true;
         CreatedAtUtc = createdAtUtc;
     }
@@ -32,6 +35,7 @@ public sealed class Tenant
         Guid id,
         TenantName name,
         TenantSlug slug,
+        TimeZoneId timeZoneId,
         DateTimeOffset createdAtUtc)
     {
         if (id == Guid.Empty)
@@ -44,6 +48,7 @@ public sealed class Tenant
             id,
             name,
             slug,
+            timeZoneId,
             createdAtUtc.ToUniversalTime());
     }
 
@@ -71,6 +76,12 @@ public sealed class Tenant
             return;
 
         IsActive = true;
+        MarkAsUpdated(updatedAtUtc);
+    }
+
+    public void ChangeTimeZone(TimeZoneId timeZoneId, DateTimeOffset updatedAtUtc)
+    {
+        TimeZoneId = timeZoneId;
         MarkAsUpdated(updatedAtUtc);
     }
 

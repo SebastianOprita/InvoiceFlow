@@ -102,6 +102,6 @@ public class DeactivateTenantCommandHandlerTests
 
     private Tenant CreateTenant(Guid tenantId)
     {
-        return Tenant.Create(tenantId, TenantName.Create("Test Tenant"), TenantSlug.Create("test-tenant"), _mockDateTimeProvider.Object.GetUtcNow());
+        return Tenant.Create(tenantId, TenantName.Create("Test Tenant"), TenantSlug.Create("test-tenant"), TimeZoneId.Create("Europe/Bucharest"), _mockDateTimeProvider.Object.GetUtcNow());
     }
 }

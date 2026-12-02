@@ -1,4 +1,4 @@
-﻿using InvoiceFlow.BuildingBlocks.Authorization.Policies;
+using InvoiceFlow.BuildingBlocks.Authorization.Policies;
 using InvoiceFlow.Identity.Application;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -35,6 +35,13 @@ public class TenantsController(IMediator mediator) : ApiController
 
     [HttpPut("{tenantId:guid}")]
     public async Task<IActionResult> Update([FromRoute] Guid tenantId, [FromBody] UpdateTenantRequest request, CancellationToken ct)
+    {
+        var result = await mediator.Send(request.ToCommand(tenantId), ct);
+        return result.ToActionResult();
+    }
+
+    [HttpPut("{tenantId:guid}/time-zone")]
+    public async Task<IActionResult> ChangeTimeZone([FromRoute] Guid tenantId, [FromBody] ChangeTenantTimeZoneIdRequest request, CancellationToken ct)
     {
         var result = await mediator.Send(request.ToCommand(tenantId), ct);
         return result.ToActionResult();

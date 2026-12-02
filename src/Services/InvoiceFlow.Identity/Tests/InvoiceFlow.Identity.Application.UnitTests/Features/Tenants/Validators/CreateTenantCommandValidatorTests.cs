@@ -14,7 +14,8 @@ public class CreateTenantCommandValidatorTests
         var command = new CreateTenantCommand
         (
             string.Empty,
-            "valid-slug"
+            "valid-slug",
+            "Europe/Bucharest"
         );
 
         // Act
@@ -31,7 +32,8 @@ public class CreateTenantCommandValidatorTests
         var command = new CreateTenantCommand
         (
             "Valid Tenant",
-            string.Empty
+            string.Empty,
+            "Europe/Bucharest"
         );
 
         // Act
@@ -41,6 +43,22 @@ public class CreateTenantCommandValidatorTests
         result.ShouldHaveValidationErrorFor(x => x.Slug);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("Not/A_TimeZone")]
+    public void Should_Have_Error_When_TimeZoneId_Is_Missing_Or_Invalid(string timeZoneId)
+    {
+        var command = new CreateTenantCommand(
+            "Valid Tenant",
+            "valid-slug",
+            timeZoneId);
+
+        var result = _validator.TestValidate(command);
+
+        result.ShouldHaveValidationErrorFor(x => x.TimeZoneId);
+    }
+
     [Fact]
     public void Should_Not_Have_Errors_When_Command_Is_Valid()
     {
@@ -48,14 +66,14 @@ public class CreateTenantCommandValidatorTests
         var command = new CreateTenantCommand
         (
             "Valid Tenant",
-            "valid-slug"
+            "valid-slug",
+            "Europe/Bucharest"
         );
 
         // Act
         var result = _validator.TestValidate(command);
 
         // Assert
-        result.ShouldNotHaveValidationErrorFor(x => x.Name);
-        result.ShouldNotHaveValidationErrorFor(x => x.Slug);
+        result.ShouldNotHaveAnyValidationErrors();
     }
 }
