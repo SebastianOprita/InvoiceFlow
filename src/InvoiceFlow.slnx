@@ -9,6 +9,7 @@
     <File Path="../Docs/Payments.http" />
     <File Path="../Docs/Products.http" />
     <File Path="../Docs/ServiceClient.http" />
+    <File Path="../Docs/TenantContext.http" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="../.editorconfig" />
