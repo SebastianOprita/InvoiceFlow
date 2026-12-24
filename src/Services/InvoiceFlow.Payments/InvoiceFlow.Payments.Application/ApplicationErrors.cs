@@ -10,7 +10,7 @@ public static class ApplicationErrors
     public static readonly ApplicationError RequestHashInputRequired = new(ApplicationErrorType.Validation, "Idempotency.RequestHashInputRequired", "A request payload is required to calculate its idempotency hash.");
     public static readonly ApplicationError PaymentNotFound = new(ApplicationErrorType.NotFound, "payment.notFound", "Payment not found.");
     public static readonly ApplicationError InvoicePaymentBalanceConflict = new(ApplicationErrorType.Conflict, "invoicePaymentBalance.conflict", "The invoice payment balance already exists with different source values.");
-
+    public static readonly ApplicationError TenantTimeZoneUnavailable = new(ApplicationErrorType.ServiceUnavailable, "tenant.timeZoneUnavailable", "The tenant time zone could not be resolved.");
     public static readonly ApplicationError InvoicePaymentBalanceNotFound = new(ApplicationErrorType.NotFound, "invoicePaymentBalance.notFound", "Invoice payment balance not found.");
     public static readonly ApplicationError InsufficientUnallocatedPaymentAmount = new(ApplicationErrorType.Conflict, "payment.insufficientUnallocatedAmount", "Payment does not have enough available money to pay the invoice amount.");
     public static readonly ApplicationError PaymentMustBePosted = new(ApplicationErrorType.Conflict, "payment.mustBePosted", "A payment must be posted before it can be allocated.");

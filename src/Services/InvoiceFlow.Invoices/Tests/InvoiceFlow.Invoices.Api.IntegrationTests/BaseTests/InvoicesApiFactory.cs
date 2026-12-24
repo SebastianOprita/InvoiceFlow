@@ -1,4 +1,5 @@
 using InvoiceFlow.BuildingBlocks.Authorization;
+using InvoiceFlow.BuildingBlocks.Application;
 using InvoiceFlow.Invoices.Infrastructure;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -16,6 +17,9 @@ namespace InvoiceFlow.Invoices.Api.IntegrationTests.BaseTests;
 
 public sealed class InvoicesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public static DateTimeOffset FixedUtcNow { get; } =
+        new(2025, 12, 31, 22, 30, 0, TimeSpan.Zero);
+
     private readonly JwtSettingsTestFixture _jwtSettingsFixture;
     private readonly DatabaseTestFixture _dbFixture;
     private Respawner _respawner = null!;
@@ -52,6 +56,13 @@ public sealed class InvoicesApiFactory : WebApplicationFactory<Program>, IAsyncL
             services.RemoveAll<DbContextOptions<InvoicesDbContext>>();
             services.AddDbContext<InvoicesDbContext>(options =>
                 options.UseSqlServer(_dbFixture.ConnectionString()));
+
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(new FixedTimeProvider(FixedUtcNow));
+
+            services.RemoveAll<ISystemDateTimeProvider>();
+            services.AddSingleton<ISystemDateTimeProvider>(
+                new FixedSystemDateTimeProvider(FixedUtcNow));
         });
     }
 
@@ -83,5 +94,16 @@ public sealed class InvoicesApiFactory : WebApplicationFactory<Program>, IAsyncL
     {
         await _dbFixture.DisposeAsync();
         await base.DisposeAsync();
+    }
+
+    private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => utcNow;
+    }
+
+    private sealed class FixedSystemDateTimeProvider(DateTimeOffset utcNow)
+        : ISystemDateTimeProvider
+    {
+        public DateTimeOffset GetUtcNow() => utcNow;
     }
 }

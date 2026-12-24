@@ -1,4 +1,5 @@
 using InvoiceFlow.Invoices.Application;
+using InvoiceFlow.Invoices.Infrastructure.Adapters;
 using InvoiceFlow.Invoices.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -34,6 +35,7 @@ public static class DependencyInjection
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddSingleton<IRequestHasher, RequestHasher>();
+        services.AddSingleton<ITenantTimeZoneProvider, TenantTimeZoneProvider>();
 
         services.RegisterRepositories();
         services.RegisterHttpClients();
