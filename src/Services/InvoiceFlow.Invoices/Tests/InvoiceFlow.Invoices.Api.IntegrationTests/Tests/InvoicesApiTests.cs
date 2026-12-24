@@ -244,7 +244,19 @@ public sealed class InvoicesApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Issue_WhenInvoiceHasLine_ShouldReturnNoContentAndUpdateStatus()
+    public async Task Issue_WhenInvoiceDoesNotExist_ShouldReturnNotFound()
+    {
+        var response = await _client.SendAsync(
+            HttpMethod.Post,
+            $"{BaseUrl}/{Guid.CreateVersion7()}/Issue",
+            _invoiceAccessToken,
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Issue_WhenInvoiceHasLine_ShouldReturnNoContentAndPersistTenantLocalDate()
     {
         var invoice = await CreateInvoiceAsync();
         var addLineResponse = await AddLineAsync(invoice.Id, "product001");
@@ -263,8 +275,29 @@ public sealed class InvoicesApiTests : IAsyncLifetime
             _invoiceAccessToken,
             TestContext.Current.CancellationToken);
         var issuedInvoice = await getResponse.Content.ReadFromJsonAsync<InvoiceDto>(TestContext.Current.CancellationToken);
+        getResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         issuedInvoice!.Status.Should().Be(InvoiceStatus.Issued);
         issuedInvoice.Number.Should().NotBeNullOrEmpty();
+        issuedInvoice.Number.Should().StartWith("INV-2026-");
+        issuedInvoice.IssueDate.Should().Be(new DateOnly(2026, 1, 1));
+        issuedInvoice.IssuedAtUtc.Should().Be(InvoicesApiFactory.FixedUtcNow);
+
+        var retryIssueResponse = await _client.SendAsync(
+            HttpMethod.Post,
+            $"{BaseUrl}/{invoice.Id}/Issue",
+            _invoiceAccessToken,
+            TestContext.Current.CancellationToken);
+        retryIssueResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var getAfterRetryResponse = await _client.SendAsync(
+            HttpMethod.Get,
+            $"{BaseUrl}/{invoice.Id}",
+            _invoiceAccessToken,
+            TestContext.Current.CancellationToken);
+        var invoiceAfterRetry = await getAfterRetryResponse.Content.ReadFromJsonAsync<InvoiceDto>(TestContext.Current.CancellationToken);
+        invoiceAfterRetry.Should().NotBeNull();
+        invoiceAfterRetry!.Number.Should().Be(issuedInvoice.Number);
+        invoiceAfterRetry.IssueDate.Should().Be(new DateOnly(2026, 1, 1));
     }
 
     private async Task<InvoiceDto> CreateInvoiceAsync()

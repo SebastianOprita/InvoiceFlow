@@ -163,7 +163,19 @@ public sealed class PaymentsApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Post_when_payment_is_draft_returns_no_content_and_updates_payment()
+    public async Task Post_when_payment_does_not_exist_returns_not_found()
+    {
+        var response = await _client.SendAsync(
+            HttpMethod.Post,
+            $"{BaseUrl}/{Guid.CreateVersion7()}/Post",
+            _paymentAccessToken,
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Post_when_payment_is_draft_returns_no_content_and_persists_tenant_local_date()
     {
         var createResponse = await _client.SendAsync(
             HttpMethod.Post,
@@ -188,10 +200,29 @@ public sealed class PaymentsApiTests : IAsyncLifetime
             _paymentReadToken,
             TestContext.Current.CancellationToken);
         var postedPayment = await getResponse.Content.ReadFromJsonAsync<PaymentDto>(TestContext.Current.CancellationToken);
+        getResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         postedPayment.Should().NotBeNull();
         postedPayment!.Status.Should().Be(PaymentLifecycleStatus.Posted);
-        postedPayment.Number.Should().NotBeNullOrEmpty();
-        postedPayment.PaymentDate.Should().NotBeNull();
+        postedPayment.Number.Should().StartWith("PAY-2026-");
+        postedPayment.PaymentDate.Should().Be(new DateOnly(2026, 1, 1));
+        postedPayment.PostedAtUtc.Should().Be(PaymentsApiFactory.FixedUtcNow);
+
+        var retryPostResponse = await _client.SendAsync(
+            HttpMethod.Post,
+            $"{BaseUrl}/{createdPayment.Id}/Post",
+            _paymentAccessToken,
+            TestContext.Current.CancellationToken);
+        retryPostResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var getAfterRetryResponse = await _client.SendAsync(
+            HttpMethod.Get,
+            $"{BaseUrl}/{createdPayment.Id}",
+            _paymentReadToken,
+            TestContext.Current.CancellationToken);
+        var paymentAfterRetry = await getAfterRetryResponse.Content.ReadFromJsonAsync<PaymentDto>(TestContext.Current.CancellationToken);
+        paymentAfterRetry.Should().NotBeNull();
+        paymentAfterRetry!.Number.Should().Be(postedPayment.Number);
+        paymentAfterRetry.PaymentDate.Should().Be(new DateOnly(2026, 1, 1));
     }
 
     [Fact]
