@@ -114,8 +114,7 @@ internal sealed class PostPaymentCommandHandler(
         {
             if (!TimeZoneInfo.TryFindSystemTimeZoneById(
                     tenantTimeZoneId,
-                    out tenantTimeZone) ||
-                tenantTimeZone is null)
+                    out tenantTimeZone))
             {
                 return Result<(DateOnly PaymentDate, DateTimeOffset PostedAtUtc)>.Failure(
                     ApplicationErrors.TenantTimeZoneUnavailable);

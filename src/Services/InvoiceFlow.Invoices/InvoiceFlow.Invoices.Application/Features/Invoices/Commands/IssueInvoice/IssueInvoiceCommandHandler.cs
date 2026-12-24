@@ -117,8 +117,7 @@ internal sealed class IssueInvoiceCommandHandler(
         {
             if (!TimeZoneInfo.TryFindSystemTimeZoneById(
                     tenantTimeZoneId,
-                    out tenantTimeZone) ||
-                tenantTimeZone is null)
+                    out tenantTimeZone))
             {
                 return Result<(DateOnly IssueDate, DateTimeOffset IssuedAtUtc)>.Failure(
                     ApplicationErrors.TenantTimeZoneUnavailable);
