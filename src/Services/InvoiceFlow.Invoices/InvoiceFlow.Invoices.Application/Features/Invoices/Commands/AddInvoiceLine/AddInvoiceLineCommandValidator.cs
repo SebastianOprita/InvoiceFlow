@@ -15,6 +15,9 @@ internal sealed class AddInvoiceLineCommandValidator : AbstractValidator<AddInvo
         RuleFor(x => x.InvoiceId)
             .NotEmpty();
 
+        RuleFor(x => x.UpdatedBy)
+            .NotEmpty();
+
         RuleFor(x => x.ProductCode)
             .NotEmpty();
 

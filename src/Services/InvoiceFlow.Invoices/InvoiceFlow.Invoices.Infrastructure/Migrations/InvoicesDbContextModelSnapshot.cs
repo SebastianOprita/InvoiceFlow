@@ -16,7 +16,7 @@ partial class InvoicesDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261119234121_InitialMigration";
+    public override string LastMigrationId => "20261229222924_InitialMigration";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -76,6 +76,9 @@ partial class InvoicesDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTimeOffset>("CreatedAtUtc")
                     .HasColumnType("datetimeoffset");
+
+                b.Property<Guid>("CreatedBy")
+                    .HasColumnType("uniqueidentifier");
 
                 b.Property<string>("CurrencyCode")
                     .IsRequired()
@@ -164,6 +167,9 @@ partial class InvoicesDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset?>("IssuedAtUtc")
                     .HasColumnType("datetimeoffset");
 
+                b.Property<Guid?>("IssuedBy")
+                    .HasColumnType("uniqueidentifier");
+
                 b.Property<string>("Notes")
                     .HasMaxLength(2000)
                     .HasColumnType("nvarchar(2000)")
@@ -188,6 +194,9 @@ partial class InvoicesDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTimeOffset?>("UpdatedAtUtc")
                     .HasColumnType("datetimeoffset");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uniqueidentifier");
 
                 b.HasKey("TenantId", "Id");
 

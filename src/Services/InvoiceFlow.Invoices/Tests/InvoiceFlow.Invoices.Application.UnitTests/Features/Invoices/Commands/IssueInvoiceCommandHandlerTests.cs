@@ -35,7 +35,7 @@ public sealed class IssueInvoiceCommandHandlerTests
     [Fact]
     public async Task Handle_ReturnsNotFound_WhenInvoiceDoesNotExist()
     {
-        var cmd = new IssueInvoiceCommand(InvoiceTestData.TenantId, Guid.CreateVersion7());
+        var cmd = new IssueInvoiceCommand(InvoiceTestData.TenantId, InvoiceTestData.Actor, Guid.CreateVersion7());
         _tenantTimeZoneProvider
             .Setup(x => x.GetIanaTimeZoneIdAsync(cmd.TenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync("Not/A_TimeZone");
@@ -57,8 +57,8 @@ public sealed class IssueInvoiceCommandHandlerTests
     public async Task Handle_ReturnsSuccessWithoutSaving_WhenAlreadyIssued()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        invoice.Issue(InvoiceNumber.Create("2025-0001"), new DateOnly(2025, 1, 2), _clock.Object.GetUtcNow());
-        var cmd = new IssueInvoiceCommand(invoice.TenantId, invoice.Id);
+        invoice.Issue(InvoiceNumber.Create("2025-0001"), new DateOnly(2025, 1, 2), InvoiceTestData.Actor, _clock.Object.GetUtcNow());
+        var cmd = new IssueInvoiceCommand(invoice.TenantId, InvoiceTestData.Actor, invoice.Id);
         _invoices.Setup(x => x.GetInvoiceByIdAsync(cmd.TenantId, cmd.InvoiceId, It.IsAny<CancellationToken>())).ReturnsAsync(invoice);
         _tenantTimeZoneProvider
             .Setup(x => x.GetIanaTimeZoneIdAsync(cmd.TenantId, It.IsAny<CancellationToken>()))
@@ -81,7 +81,7 @@ public sealed class IssueInvoiceCommandHandlerTests
     public async Task Handle_IssuesDraftAndSaves()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new IssueInvoiceCommand(invoice.TenantId, invoice.Id);
+        var cmd = new IssueInvoiceCommand(invoice.TenantId, InvoiceTestData.Actor, invoice.Id);
         _invoices.Setup(x => x.GetInvoiceByIdAsync(cmd.TenantId, cmd.InvoiceId, It.IsAny<CancellationToken>())).ReturnsAsync(invoice);
         _invoices.Setup(x => x.GetInvoiceWithLockAsync(cmd.TenantId, cmd.InvoiceId, It.IsAny<CancellationToken>())).ReturnsAsync(invoice);
         _numbers.Setup(x => x.AllocateNextWithLockAsync(cmd.TenantId, FiscalYear.Create(2025), It.IsAny<CancellationToken>())).ReturnsAsync("2025-0001");
@@ -91,6 +91,7 @@ public sealed class IssueInvoiceCommandHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         invoice.Status.Should().Be(InvoiceStatus.Issued);
+        invoice.IssuedBy.Should().Be(cmd.IssuedBy);
         _unitOfWork.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -101,7 +102,7 @@ public sealed class IssueInvoiceCommandHandlerTests
         _clock.Setup(x => x.GetUtcNow()).Returns(issuedAtUtc);
 
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new IssueInvoiceCommand(invoice.TenantId, invoice.Id);
+        var cmd = new IssueInvoiceCommand(invoice.TenantId, InvoiceTestData.Actor, invoice.Id);
         _invoices.Setup(x => x.GetInvoiceByIdAsync(cmd.TenantId, cmd.InvoiceId, It.IsAny<CancellationToken>())).ReturnsAsync(invoice);
         _invoices.Setup(x => x.GetInvoiceWithLockAsync(cmd.TenantId, cmd.InvoiceId, It.IsAny<CancellationToken>())).ReturnsAsync(invoice);
         _numbers.Setup(x => x.AllocateNextWithLockAsync(cmd.TenantId, FiscalYear.Create(2026), It.IsAny<CancellationToken>())).ReturnsAsync("INV-2026-000001");
@@ -113,7 +114,8 @@ public sealed class IssueInvoiceCommandHandlerTests
         invoice.IssueDate.Should().Be(new DateOnly(2026, 1, 1));
         invoice.Number!.Value.Should().Be("INV-2026-000001");
         invoice.IssuedAtUtc.Should().Be(issuedAtUtc);
-        invoice.UpdatedAtUtc.Should().Be(issuedAtUtc);
+        invoice.IssuedBy.Should().Be(cmd.IssuedBy);
+        invoice.UpdatedAtUtc.Should().Be(new DateTimeOffset(2025, 1, 1, 10, 0, 0, TimeSpan.Zero));
     }
 
     [Theory]
@@ -122,7 +124,7 @@ public sealed class IssueInvoiceCommandHandlerTests
     public async Task Handle_ReturnsTenantTimeZoneUnavailable_WhenTenantTimeZoneCannotBeResolved(string timeZoneId)
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new IssueInvoiceCommand(invoice.TenantId, invoice.Id);
+        var cmd = new IssueInvoiceCommand(invoice.TenantId, InvoiceTestData.Actor, invoice.Id);
         _invoices.Setup(x => x.GetInvoiceByIdAsync(cmd.TenantId, cmd.InvoiceId, It.IsAny<CancellationToken>())).ReturnsAsync(invoice);
         _tenantTimeZoneProvider
             .Setup(x => x.GetIanaTimeZoneIdAsync(cmd.TenantId, It.IsAny<CancellationToken>()))
@@ -142,7 +144,7 @@ public sealed class IssueInvoiceCommandHandlerTests
     {
         _clock.Setup(x => x.GetUtcNow()).Returns(DateTimeOffset.MinValue);
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new IssueInvoiceCommand(invoice.TenantId, invoice.Id);
+        var cmd = new IssueInvoiceCommand(invoice.TenantId, InvoiceTestData.Actor, invoice.Id);
         _invoices.Setup(x => x.GetInvoiceByIdAsync(cmd.TenantId, cmd.InvoiceId, It.IsAny<CancellationToken>())).ReturnsAsync(invoice);
 
         var result = await _sut.Handle(cmd, CancellationToken.None);
@@ -158,7 +160,7 @@ public sealed class IssueInvoiceCommandHandlerTests
     public async Task Handle_ReturnsNotFound_WhenInvoiceDisappearsAfterPreRead()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new IssueInvoiceCommand(invoice.TenantId, invoice.Id);
+        var cmd = new IssueInvoiceCommand(invoice.TenantId, InvoiceTestData.Actor, invoice.Id);
         _invoices.Setup(x => x.GetInvoiceByIdAsync(cmd.TenantId, cmd.InvoiceId, It.IsAny<CancellationToken>())).ReturnsAsync(invoice);
         _invoices.Setup(x => x.GetInvoiceWithLockAsync(cmd.TenantId, cmd.InvoiceId, It.IsAny<CancellationToken>())).ReturnsAsync((Invoice?)null);
 
@@ -173,8 +175,8 @@ public sealed class IssueInvoiceCommandHandlerTests
     {
         var draft = InvoiceTestData.DraftInvoice();
         var issued = InvoiceTestData.DraftInvoice();
-        issued.Issue(InvoiceNumber.Create("2025-0001"), new DateOnly(2025, 1, 2), _clock.Object.GetUtcNow());
-        var cmd = new IssueInvoiceCommand(draft.TenantId, draft.Id);
+        issued.Issue(InvoiceNumber.Create("2025-0001"), new DateOnly(2025, 1, 2), InvoiceTestData.Actor, _clock.Object.GetUtcNow());
+        var cmd = new IssueInvoiceCommand(draft.TenantId, InvoiceTestData.Actor, draft.Id);
         _invoices.SetupSequence(x => x.GetInvoiceByIdAsync(cmd.TenantId, cmd.InvoiceId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(draft)
             .ReturnsAsync(issued);
@@ -192,7 +194,7 @@ public sealed class IssueInvoiceCommandHandlerTests
     public async Task Handle_PreservesConcurrencyConflict_WhenReloadedInvoiceIsNotIssued()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new IssueInvoiceCommand(invoice.TenantId, invoice.Id);
+        var cmd = new IssueInvoiceCommand(invoice.TenantId, InvoiceTestData.Actor, invoice.Id);
         _invoices.Setup(x => x.GetInvoiceWithLockAsync(cmd.TenantId, cmd.InvoiceId, It.IsAny<CancellationToken>())).ReturnsAsync(invoice);
         _invoices.Setup(x => x.GetInvoiceByIdAsync(cmd.TenantId, cmd.InvoiceId, It.IsAny<CancellationToken>())).ReturnsAsync(InvoiceTestData.DraftInvoice());
         _numbers.Setup(x => x.AllocateNextWithLockAsync(cmd.TenantId, FiscalYear.Create(2025), It.IsAny<CancellationToken>())).ReturnsAsync("2025-0001");

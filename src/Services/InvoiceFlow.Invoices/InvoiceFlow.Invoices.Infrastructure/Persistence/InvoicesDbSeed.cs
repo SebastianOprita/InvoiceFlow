@@ -47,6 +47,7 @@ public static class InvoicesDbSeed
             Guid.CreateVersion7(),
             customer,
             InvoiceNotes.CreateOptional("Invoice notes."),
+            createdBy: Guid.Parse("722fa11b-19d1-4184-898d-9fe814b32f28"),
             dateTimeProvider.GetUtcNow());
 
         invoice1.AddProductLine(
@@ -54,6 +55,7 @@ public static class InvoicesDbSeed
             product,
             Quantity.Create(2),
             Percentage.Create(0),
+            updatedBy: Guid.Parse("722fa11b-19d1-4184-898d-9fe814b32f28"),
             dateTimeProvider.GetUtcNow());
 
         invoice1.AddProductLine(
@@ -61,9 +63,14 @@ public static class InvoicesDbSeed
             product,
             Quantity.Create(1),
             Percentage.Create(0),
+            updatedBy: Guid.Parse("722fa11b-19d1-4184-898d-9fe814b32f28"),
             dateTimeProvider.GetUtcNow());
 
-        invoice1.Issue(InvoiceNumber.Create("INV-001"), DateOnly.FromDateTime(dateTimeProvider.GetUtcNow().UtcDateTime), dateTimeProvider.GetUtcNow());
+        invoice1.Issue(
+            InvoiceNumber.Create("INV-001"),
+            DateOnly.FromDateTime(dateTimeProvider.GetUtcNow().UtcDateTime),
+            issuedBy: Guid.Parse("722fa11b-19d1-4184-898d-9fe814b32f28"),
+            dateTimeProvider.GetUtcNow());
 
         var summary = InvoicePaymentSummary.Create(
             tenantId: tenantId,
@@ -79,6 +86,7 @@ public static class InvoicesDbSeed
             Guid.CreateVersion7(),
             customer,
             InvoiceNotes.CreateOptional("Invoice notes."),
+            createdBy: Guid.Parse("722fa11b-19d1-4184-898d-9fe814b32f28"),
             dateTimeProvider.GetUtcNow());
 
         invoice2.AddProductLine(
@@ -86,6 +94,7 @@ public static class InvoicesDbSeed
             product,
             Quantity.Create(5),
             Percentage.Create(10),
+            updatedBy: Guid.Parse("722fa11b-19d1-4184-898d-9fe814b32f28"),
             dateTimeProvider.GetUtcNow());
 
         db.Invoices.Add(invoice1);

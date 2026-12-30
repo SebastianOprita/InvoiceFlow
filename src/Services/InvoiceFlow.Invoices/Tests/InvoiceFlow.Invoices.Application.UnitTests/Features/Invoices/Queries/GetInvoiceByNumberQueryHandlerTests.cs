@@ -19,7 +19,7 @@ public sealed class GetInvoiceByNumberQueryHandlerTests
     public async Task Handle_ReturnsInvoiceDto_WhenInvoiceExists()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        invoice.Issue(InvoiceNumber.Create("INV-001"), new DateOnly(2025, 1, 1), new DateTimeOffset(2025, 1, 1, 10, 0, 0, TimeSpan.Zero));
+        invoice.Issue(InvoiceNumber.Create("INV-001"), new DateOnly(2025, 1, 1), InvoiceTestData.Actor, new DateTimeOffset(2025, 1, 1, 10, 0, 0, TimeSpan.Zero));
         var query = new GetInvoiceByNumberQuery(invoice.TenantId, "INV-001");
         _invoices.Setup(x => x.GetIssuedInvoiceByNumberAsync(query.TenantId, InvoiceNumber.Create(query.InvoiceNumber), CancellationToken.None))
             .ReturnsAsync(invoice);

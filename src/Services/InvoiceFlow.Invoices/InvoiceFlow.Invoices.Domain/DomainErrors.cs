@@ -42,4 +42,8 @@ public static partial class DomainErrors
     public static readonly DomainError YearInvalid = new("sequenceYear.invalid", "Invoice number year is invalid, must be between 2000 and 2100.");
     public static readonly DomainError SequenceNumberInvalid = new("sequenceNumber.invalid", "Invoice sequence number sequence is invalid, must be a positive integer.");
     public static readonly DomainError SequenceNumberExceededMaxValue = new("sequenceNumber.exceededMaxValue", "Invoice sequence number has exceeded its maximum value.");
+
+    public static readonly DomainError CreatedByRequired = new("createdBy.required", "Created by is required.");
+    public static readonly DomainError UpdatedByRequired = new("updatedBy.required", "Updated by is required.");
+    public static readonly DomainError IssuedByRequired = new("issuedBy.required", "Issued by is required.");
 }

@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 
 namespace InvoiceFlow.Invoices.Application;
 
@@ -11,6 +11,9 @@ internal sealed class IssueInvoiceCommandValidator
             .NotEmpty();
 
         RuleFor(x => x.InvoiceId)
+            .NotEmpty();
+
+        RuleFor(x => x.IssuedBy)
             .NotEmpty();
     }
 }

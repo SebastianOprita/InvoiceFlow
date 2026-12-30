@@ -60,7 +60,7 @@ internal sealed class IssueInvoiceCommandHandler(
                     FiscalYear.Create(issueDate.Year),
                     ct);
 
-            invoice.Issue(InvoiceNumber.Create(invoiceNumber), issueDate, issuedAtUtc);
+            invoice.Issue(InvoiceNumber.Create(invoiceNumber), issueDate, cmd.IssuedBy, issuedAtUtc);
 
             return await unitOfWork.SaveChangesAsync(ct);
         },

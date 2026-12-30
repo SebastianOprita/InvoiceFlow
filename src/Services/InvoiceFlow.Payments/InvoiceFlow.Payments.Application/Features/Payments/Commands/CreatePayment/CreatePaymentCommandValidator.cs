@@ -9,6 +9,7 @@ internal sealed class CreatePaymentCommandValidator : AbstractValidator<CreatePa
     {
         RuleFor(x => x.IdempotencyKey).NotEmpty().MaximumLength(128);
         RuleFor(x => x.TenantId).NotEmpty();
+        RuleFor(x => x.CreatedBy).NotEmpty();
         RuleFor(x => x.CustomerCode).NotEmpty().MaximumLength(36);
         RuleFor(x => x.CurrencyCode)
             .Cascade(CascadeMode.Stop)

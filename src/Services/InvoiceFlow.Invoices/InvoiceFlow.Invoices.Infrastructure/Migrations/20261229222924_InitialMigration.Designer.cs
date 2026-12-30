@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace InvoiceFlow.Invoices.Infrastructure.Migrations;
 
 [DbContext(typeof(InvoicesDbContext))]
-[Migration("20261119234121_InitialMigration")]
-partial class _20261119234121_InitialMigration
+[Migration("20261229222924_InitialMigration")]
+partial class _20261229222924_InitialMigration
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -74,6 +74,9 @@ partial class _20261119234121_InitialMigration
 
                 b.Property<DateTimeOffset>("CreatedAtUtc")
                     .HasColumnType("datetimeoffset");
+
+                b.Property<Guid>("CreatedBy")
+                    .HasColumnType("uniqueidentifier");
 
                 b.Property<string>("CurrencyCode")
                     .IsRequired()
@@ -162,6 +165,9 @@ partial class _20261119234121_InitialMigration
                 b.Property<DateTimeOffset?>("IssuedAtUtc")
                     .HasColumnType("datetimeoffset");
 
+                b.Property<Guid?>("IssuedBy")
+                    .HasColumnType("uniqueidentifier");
+
                 b.Property<string>("Notes")
                     .HasMaxLength(2000)
                     .HasColumnType("nvarchar(2000)")
@@ -186,6 +192,9 @@ partial class _20261119234121_InitialMigration
 
                 b.Property<DateTimeOffset?>("UpdatedAtUtc")
                     .HasColumnType("datetimeoffset");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uniqueidentifier");
 
                 b.HasKey("TenantId", "Id");
 

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace InvoiceFlow.Invoices.Infrastructure.Migrations;
 
 /// <inheritdoc />
-public partial class _20261119234121_InitialMigration : Migration
+public partial class _20261229222924_InitialMigration : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -99,8 +99,11 @@ public partial class _20261119234121_InitialMigration : Migration
                 GrossAmount = table.Column<decimal>(type: "decimal(19,4)", precision: 19, scale: 4, nullable: false),
                 GrossCurrencyCode = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false),
                 Notes = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                IssuedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                 IssuedAtUtc = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                CreatedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                 CreatedAtUtc = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                UpdatedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                 UpdatedAtUtc = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
                 RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
             },

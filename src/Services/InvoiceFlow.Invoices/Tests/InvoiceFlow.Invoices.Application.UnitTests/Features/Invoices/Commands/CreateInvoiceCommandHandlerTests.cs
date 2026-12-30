@@ -27,7 +27,7 @@ public sealed class CreateInvoiceCommandHandlerTests
     [Fact]
     public async Task Handle_CreatesAndSavesInvoice_WhenNoIdempotencyRecordExists()
     {
-        var cmd = new CreateInvoiceCommand("key-1", InvoiceTestData.TenantId, "CUST-001", "notes");
+        var cmd = new CreateInvoiceCommand("key-1", InvoiceTestData.TenantId, InvoiceTestData.Actor, "CUST-001", "notes");
         _customers.Setup(x => x.GetCustomerAsync(cmd.TenantId, cmd.CustomerCode, It.IsAny<CancellationToken>())).ReturnsAsync(Result<InvoiceCustomerSnapshot>.Success(InvoiceTestData.Customer()));
         _idempotency.Setup(x => x.GetIdempotencyRecordAsync(cmd.TenantId, IdempotencyOperation.CreateInvoice, It.IsAny<IdempotencyKey>(), It.IsAny<CancellationToken>())).ReturnsAsync((IdempotencyRecord?)null);
         _unitOfWork.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(Result.Success());
@@ -35,7 +35,7 @@ public sealed class CreateInvoiceCommandHandlerTests
         var result = await _sut.Handle(cmd, CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
-        _invoices.Verify(x => x.AddInvoice(It.Is<Invoice>(i => i.TenantId == cmd.TenantId)), Times.Once);
+        _invoices.Verify(x => x.AddInvoice(It.Is<Invoice>(i => i.TenantId == cmd.TenantId && i.CreatedBy == cmd.CreatedBy)), Times.Once);
         _idempotency.Verify(x => x.Add(It.Is<IdempotencyRecord>(r => r.Operation == IdempotencyOperation.CreateInvoice)), Times.Once);
         _unitOfWork.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -44,7 +44,7 @@ public sealed class CreateInvoiceCommandHandlerTests
     public async Task Handle_ReplaysExistingInvoice_WhenMatchingKeyExists()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new CreateInvoiceCommand("key-1", invoice.TenantId, "CUST-001", "notes");
+        var cmd = new CreateInvoiceCommand("key-1", invoice.TenantId, InvoiceTestData.Actor, "CUST-001", "notes");
         var record = IdempotencyRecord.Create(cmd.TenantId, IdempotencyOperation.CreateInvoice, IdempotencyKey.Create(cmd.IdempotencyKey), RequestHash.Create(new string('A', 64)), invoice.Id, _clock.Object.GetUtcNow());
         _idempotency.Setup(x => x.GetIdempotencyRecordAsync(cmd.TenantId, IdempotencyOperation.CreateInvoice, It.IsAny<IdempotencyKey>(), It.IsAny<CancellationToken>())).ReturnsAsync(record);
         _invoices.Setup(x => x.GetInvoiceByIdAsync(cmd.TenantId, invoice.Id, It.IsAny<CancellationToken>())).ReturnsAsync(invoice);
@@ -59,7 +59,7 @@ public sealed class CreateInvoiceCommandHandlerTests
     public async Task Handle_ReturnsKeyReused_WhenExistingKeyHasDifferentRequestHash()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new CreateInvoiceCommand("key-1", invoice.TenantId, "CUST-001", "different notes");
+        var cmd = new CreateInvoiceCommand("key-1", invoice.TenantId, InvoiceTestData.Actor, "CUST-001", "different notes");
         var record = IdempotencyRecord.Create(cmd.TenantId, IdempotencyOperation.CreateInvoice, IdempotencyKey.Create(cmd.IdempotencyKey), RequestHash.Create(new string('B', 64)), invoice.Id, _clock.Object.GetUtcNow());
         _idempotency.Setup(x => x.GetIdempotencyRecordAsync(cmd.TenantId, IdempotencyOperation.CreateInvoice, It.IsAny<IdempotencyKey>(), It.IsAny<CancellationToken>())).ReturnsAsync(record);
 
@@ -71,7 +71,7 @@ public sealed class CreateInvoiceCommandHandlerTests
     [Fact]
     public async Task Handle_ReturnsResourceNotFound_WhenReplayRecordReferencesMissingInvoice()
     {
-        var cmd = new CreateInvoiceCommand("key-1", InvoiceTestData.TenantId, "CUST-001", "notes");
+        var cmd = new CreateInvoiceCommand("key-1", InvoiceTestData.TenantId, InvoiceTestData.Actor, "CUST-001", "notes");
         var record = IdempotencyRecord.Create(
             cmd.TenantId,
             IdempotencyOperation.CreateInvoice,
@@ -99,7 +99,7 @@ public sealed class CreateInvoiceCommandHandlerTests
     public async Task Handle_ReplaysRecordFoundInsideTransaction_WhenAnotherRequestCreatedInvoice()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new CreateInvoiceCommand("key-1", invoice.TenantId, "CUST-001", "notes");
+        var cmd = new CreateInvoiceCommand("key-1", invoice.TenantId, InvoiceTestData.Actor, "CUST-001", "notes");
         var record = IdempotencyRecord.Create(
             cmd.TenantId,
             IdempotencyOperation.CreateInvoice,
@@ -131,7 +131,7 @@ public sealed class CreateInvoiceCommandHandlerTests
     public async Task Handle_ReplaysCommittedInvoice_AfterIdempotencyConflict()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new CreateInvoiceCommand("key-1", invoice.TenantId, "CUST-001", "notes");
+        var cmd = new CreateInvoiceCommand("key-1", invoice.TenantId, InvoiceTestData.Actor, "CUST-001", "notes");
         var record = IdempotencyRecord.Create(
             cmd.TenantId,
             IdempotencyOperation.CreateInvoice,
@@ -166,7 +166,7 @@ public sealed class CreateInvoiceCommandHandlerTests
     public async Task Handle_ReplaysCommittedInvoice_AfterConcurrencyConflict()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new CreateInvoiceCommand("key-1", invoice.TenantId, "CUST-001", "notes");
+        var cmd = new CreateInvoiceCommand("key-1", invoice.TenantId, InvoiceTestData.Actor, "CUST-001", "notes");
         var record = IdempotencyRecord.Create(
             cmd.TenantId,
             IdempotencyOperation.CreateInvoice,
@@ -199,7 +199,7 @@ public sealed class CreateInvoiceCommandHandlerTests
     [Fact]
     public async Task Handle_ReturnsCustomerFailure_WithoutStartingTransaction()
     {
-        var cmd = new CreateInvoiceCommand("key-1", InvoiceTestData.TenantId, "CUST-001", "notes");
+        var cmd = new CreateInvoiceCommand("key-1", InvoiceTestData.TenantId, InvoiceTestData.Actor, "CUST-001", "notes");
         _idempotency.Setup(x => x.GetIdempotencyRecordAsync(
                 cmd.TenantId,
                 IdempotencyOperation.CreateInvoice,
@@ -221,7 +221,7 @@ public sealed class CreateInvoiceCommandHandlerTests
     [Fact]
     public async Task Handle_ReturnsCustomerInactive_WhenCustomerSnapshotIsInactive()
     {
-        var cmd = new CreateInvoiceCommand("key-1", InvoiceTestData.TenantId, "CUST-001", "notes");
+        var cmd = new CreateInvoiceCommand("key-1", InvoiceTestData.TenantId, InvoiceTestData.Actor, "CUST-001", "notes");
         _idempotency.Setup(x => x.GetIdempotencyRecordAsync(
                 cmd.TenantId,
                 IdempotencyOperation.CreateInvoice,
@@ -244,7 +244,7 @@ public sealed class CreateInvoiceCommandHandlerTests
     [Fact]
     public async Task Handle_PreservesIdempotencyConflict_WhenNoCommittedRecordCanBeReplayed()
     {
-        var cmd = new CreateInvoiceCommand("key-1", InvoiceTestData.TenantId, "CUST-001", "notes");
+        var cmd = new CreateInvoiceCommand("key-1", InvoiceTestData.TenantId, InvoiceTestData.Actor, "CUST-001", "notes");
         _idempotency.Setup(x => x.GetIdempotencyRecordAsync(
                 cmd.TenantId,
                 IdempotencyOperation.CreateInvoice,

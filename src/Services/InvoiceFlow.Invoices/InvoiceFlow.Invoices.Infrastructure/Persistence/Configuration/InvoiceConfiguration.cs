@@ -153,10 +153,17 @@ public sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
             .HasMaxLength(InvoiceNotes.MaxLength)
             .HasColumnName("Notes");
 
+        builder.Property(x => x.IssuedBy);
+
         builder.Property(x => x.IssuedAtUtc);
+
+        builder.Property(x => x.CreatedBy)
+            .IsRequired();
 
         builder.Property(x => x.CreatedAtUtc)
             .IsRequired();
+
+        builder.Property(x => x.UpdatedBy);
 
         builder.Property(x => x.UpdatedAtUtc);
 

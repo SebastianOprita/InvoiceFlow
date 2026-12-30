@@ -28,7 +28,7 @@ public sealed class AddInvoiceLineCommandHandlerTests
     public async Task Handle_AddsProductLineAndSaves_WhenNoIdempotencyRecordExists()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new AddInvoiceLineCommand("key-1", invoice.TenantId, invoice.Id, "PROD-001", 2m, 5m);
+        var cmd = new AddInvoiceLineCommand("key-1", invoice.TenantId, invoice.Id, InvoiceTestData.Actor, "PROD-001", 2m, 5m);
         _idempotency.Setup(x => x.GetIdempotencyRecordAsync(cmd.TenantId, IdempotencyOperation.AddInvoiceLine, It.IsAny<IdempotencyKey>(), It.IsAny<CancellationToken>())).ReturnsAsync((IdempotencyRecord?)null);
         _products.Setup(x => x.GetProductAsync(cmd.TenantId, cmd.ProductCode, It.IsAny<CancellationToken>())).ReturnsAsync(Result<InvoiceProductSnapshot>.Success(Product()));
         _invoices.Setup(x => x.GetTrackedInvoiceByIdAsync(cmd.TenantId, cmd.InvoiceId, It.IsAny<CancellationToken>())).ReturnsAsync(invoice);
@@ -38,6 +38,7 @@ public sealed class AddInvoiceLineCommandHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         invoice.Lines.Should().HaveCount(2);
+        invoice.UpdatedBy.Should().Be(cmd.UpdatedBy);
         _idempotency.Verify(x => x.Add(It.Is<IdempotencyRecord>(r => r.Operation == IdempotencyOperation.AddInvoiceLine && r.ResourceId == invoice.Lines.Last().Id)), Times.Once);
         _unitOfWork.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -46,7 +47,7 @@ public sealed class AddInvoiceLineCommandHandlerTests
     public async Task Handle_ReplaysExistingInvoice_WhenMatchingKeyExists()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new AddInvoiceLineCommand("key-1", invoice.TenantId, invoice.Id, "PROD-001", 2m, null);
+        var cmd = new AddInvoiceLineCommand("key-1", invoice.TenantId, invoice.Id, InvoiceTestData.Actor, "PROD-001", 2m, null);
         var resourceId = invoice.Lines.First().Id;
         var record = IdempotencyRecord.Create(cmd.TenantId, IdempotencyOperation.AddInvoiceLine, IdempotencyKey.Create(cmd.IdempotencyKey), RequestHash.Create(new string('A', 64)), resourceId, _clock.Object.GetUtcNow());
         _idempotency.Setup(x => x.GetIdempotencyRecordAsync(cmd.TenantId, IdempotencyOperation.AddInvoiceLine, It.IsAny<IdempotencyKey>(), It.IsAny<CancellationToken>())).ReturnsAsync(record);
@@ -63,7 +64,7 @@ public sealed class AddInvoiceLineCommandHandlerTests
     public async Task Handle_ReturnsResourceNotFound_WhenReplayRecordReferencesMissingInvoiceLine()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new AddInvoiceLineCommand("key-1", invoice.TenantId, invoice.Id, "PROD-001", 2m, null);
+        var cmd = new AddInvoiceLineCommand("key-1", invoice.TenantId, invoice.Id, InvoiceTestData.Actor, "PROD-001", 2m, null);
         var record = IdempotencyRecord.Create(
             cmd.TenantId,
             IdempotencyOperation.AddInvoiceLine,
@@ -93,7 +94,7 @@ public sealed class AddInvoiceLineCommandHandlerTests
     public async Task Handle_ReturnsKeyReused_WhenExistingKeyHasDifferentRequestHash()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new AddInvoiceLineCommand("key-1", invoice.TenantId, invoice.Id, "PROD-001", 2m, null);
+        var cmd = new AddInvoiceLineCommand("key-1", invoice.TenantId, invoice.Id, InvoiceTestData.Actor, "PROD-001", 2m, null);
         var record = IdempotencyRecord.Create(
             cmd.TenantId,
             IdempotencyOperation.AddInvoiceLine,
@@ -118,7 +119,7 @@ public sealed class AddInvoiceLineCommandHandlerTests
     [Fact]
     public async Task Handle_ReturnsResourceNotFound_WhenReplayRecordReferencesMissingInvoice()
     {
-        var cmd = new AddInvoiceLineCommand("key-1", InvoiceTestData.TenantId, Guid.CreateVersion7(), "PROD-001", 2m, null);
+        var cmd = new AddInvoiceLineCommand("key-1", InvoiceTestData.TenantId, Guid.CreateVersion7(), InvoiceTestData.Actor, "PROD-001", 2m, null);
         var record = IdempotencyRecord.Create(
             cmd.TenantId,
             IdempotencyOperation.AddInvoiceLine,
@@ -143,7 +144,7 @@ public sealed class AddInvoiceLineCommandHandlerTests
     [Fact]
     public async Task Handle_ReturnsInvoiceNotFound_WhenInvoiceDoesNotExist()
     {
-        var cmd = new AddInvoiceLineCommand("key-1", InvoiceTestData.TenantId, Guid.CreateVersion7(), "PROD-001", 2m, null);
+        var cmd = new AddInvoiceLineCommand("key-1", InvoiceTestData.TenantId, Guid.CreateVersion7(), InvoiceTestData.Actor, "PROD-001", 2m, null);
         _idempotency.Setup(x => x.GetIdempotencyRecordAsync(cmd.TenantId, IdempotencyOperation.AddInvoiceLine, It.IsAny<IdempotencyKey>(), It.IsAny<CancellationToken>())).ReturnsAsync((IdempotencyRecord?)null);
         _products.Setup(x => x.GetProductAsync(cmd.TenantId, cmd.ProductCode, It.IsAny<CancellationToken>())).ReturnsAsync(Result<InvoiceProductSnapshot>.Success(Product()));
         _invoices.Setup(x => x.GetTrackedInvoiceByIdAsync(cmd.TenantId, cmd.InvoiceId, It.IsAny<CancellationToken>())).ReturnsAsync((Invoice?)null);
@@ -158,7 +159,7 @@ public sealed class AddInvoiceLineCommandHandlerTests
     public async Task Handle_ReplaysRecordFoundInsideTransaction_WhenAnotherRequestAddedLine()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new AddInvoiceLineCommand("key-1", invoice.TenantId, invoice.Id, "PROD-001", 2m, null);
+        var cmd = new AddInvoiceLineCommand("key-1", invoice.TenantId, invoice.Id, InvoiceTestData.Actor, "PROD-001", 2m, null);
         var record = IdempotencyRecord.Create(
             cmd.TenantId,
             IdempotencyOperation.AddInvoiceLine,
@@ -191,7 +192,7 @@ public sealed class AddInvoiceLineCommandHandlerTests
     public async Task Handle_ReplaysCommittedInvoice_AfterIdempotencyConflict()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new AddInvoiceLineCommand("key-1", invoice.TenantId, invoice.Id, "PROD-001", 2m, null);
+        var cmd = new AddInvoiceLineCommand("key-1", invoice.TenantId, invoice.Id, InvoiceTestData.Actor, "PROD-001", 2m, null);
         var record = IdempotencyRecord.Create(
             cmd.TenantId,
             IdempotencyOperation.AddInvoiceLine,
@@ -229,7 +230,7 @@ public sealed class AddInvoiceLineCommandHandlerTests
     public async Task Handle_ReplaysCommittedInvoice_AfterConcurrencyConflict()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new AddInvoiceLineCommand("key-1", invoice.TenantId, invoice.Id, "PROD-001", 2m, null);
+        var cmd = new AddInvoiceLineCommand("key-1", invoice.TenantId, invoice.Id, InvoiceTestData.Actor, "PROD-001", 2m, null);
         var record = IdempotencyRecord.Create(
             cmd.TenantId,
             IdempotencyOperation.AddInvoiceLine,
@@ -264,7 +265,7 @@ public sealed class AddInvoiceLineCommandHandlerTests
     [Fact]
     public async Task Handle_ReturnsProductFailure_WithoutStartingTransaction()
     {
-        var cmd = new AddInvoiceLineCommand("key-1", InvoiceTestData.TenantId, Guid.CreateVersion7(), "PROD-001", 2m, null);
+        var cmd = new AddInvoiceLineCommand("key-1", InvoiceTestData.TenantId, Guid.CreateVersion7(), InvoiceTestData.Actor, "PROD-001", 2m, null);
         _idempotency.Setup(x => x.GetIdempotencyRecordAsync(
                 cmd.TenantId,
                 IdempotencyOperation.AddInvoiceLine,
@@ -286,7 +287,7 @@ public sealed class AddInvoiceLineCommandHandlerTests
     [Fact]
     public async Task Handle_ReturnsProductInactive_WhenProductSnapshotIsInactive()
     {
-        var cmd = new AddInvoiceLineCommand("key-1", InvoiceTestData.TenantId, Guid.CreateVersion7(), "PROD-001", 2m, null);
+        var cmd = new AddInvoiceLineCommand("key-1", InvoiceTestData.TenantId, Guid.CreateVersion7(), InvoiceTestData.Actor, "PROD-001", 2m, null);
         _idempotency.Setup(x => x.GetIdempotencyRecordAsync(
                 cmd.TenantId,
                 IdempotencyOperation.AddInvoiceLine,
@@ -311,7 +312,7 @@ public sealed class AddInvoiceLineCommandHandlerTests
     public async Task Handle_PreservesIdempotencyConflict_WhenNoCommittedRecordCanBeReplayed()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        var cmd = new AddInvoiceLineCommand("key-1", invoice.TenantId, invoice.Id, "PROD-001", 2m, null);
+        var cmd = new AddInvoiceLineCommand("key-1", invoice.TenantId, invoice.Id, InvoiceTestData.Actor, "PROD-001", 2m, null);
         _idempotency.Setup(x => x.GetIdempotencyRecordAsync(
                 cmd.TenantId,
                 IdempotencyOperation.AddInvoiceLine,
