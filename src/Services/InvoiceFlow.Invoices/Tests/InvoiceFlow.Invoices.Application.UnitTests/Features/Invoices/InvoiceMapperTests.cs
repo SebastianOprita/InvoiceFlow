@@ -12,11 +12,13 @@ public sealed class InvoiceMapperTests
         var request = new CreateInvoiceRequest("CUST-001", "Quarterly services");
         var idempotencyKey = "request-key";
         var tenantId = Guid.CreateVersion7();
+        var createdBy = Guid.CreateVersion7();
 
-        var command = request.ToCommand(idempotencyKey, tenantId);
+        var command = request.ToCommand(idempotencyKey, tenantId, createdBy);
 
         command.IdempotencyKey.Should().Be(idempotencyKey);
         command.TenantId.Should().Be(tenantId);
+        command.CreatedBy.Should().Be(createdBy);
         command.CustomerCode.Should().Be(request.CustomerCode);
         command.Notes.Should().Be(request.InvoiceNotes);
     }
@@ -28,12 +30,14 @@ public sealed class InvoiceMapperTests
         var idempotencyKey = "line-request-key";
         var tenantId = Guid.CreateVersion7();
         var invoiceId = Guid.CreateVersion7();
+        var updatedBy = Guid.CreateVersion7();
 
-        var command = request.ToCommand(idempotencyKey, tenantId, invoiceId);
+        var command = request.ToCommand(idempotencyKey, tenantId, invoiceId, updatedBy);
 
         command.IdempotencyKey.Should().Be(idempotencyKey);
         command.TenantId.Should().Be(tenantId);
         command.InvoiceId.Should().Be(invoiceId);
+        command.UpdatedBy.Should().Be(updatedBy);
         command.ProductCode.Should().Be(request.ProductCode);
         command.Quantity.Should().Be(request.Quantity);
         command.DiscountRate.Should().Be(request.DiscountRate);
@@ -42,8 +46,8 @@ public sealed class InvoiceMapperTests
     [Fact]
     public void ToCommand_PreservesNullOptionalFields()
     {
-        var createCommand = new CreateInvoiceRequest("CUST-001", null!).ToCommand("key", Guid.CreateVersion7());
-        var lineCommand = new AddInvoiceLineRequest("PROD-001", 1m, null).ToCommand("key", Guid.CreateVersion7(), Guid.CreateVersion7());
+        var createCommand = new CreateInvoiceRequest("CUST-001", null!).ToCommand("key", Guid.CreateVersion7(), Guid.CreateVersion7());
+        var lineCommand = new AddInvoiceLineRequest("PROD-001", 1m, null).ToCommand("key", Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7());
 
         createCommand.Notes.Should().BeNull();
         lineCommand.DiscountRate.Should().BeNull();

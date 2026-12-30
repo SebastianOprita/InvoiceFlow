@@ -19,7 +19,7 @@ public sealed class GetInvoicesQueryHandlerTests
     public async Task Handle_ReturnsInvoiceDtos_ForTenant()
     {
         var first = InvoiceTestData.DraftInvoice();
-        first.Issue(InvoiceNumber.Create("INV-001"), new DateOnly(2025, 1, 1), new DateTimeOffset(2025, 1, 1, 10, 0, 0, TimeSpan.Zero));
+        first.Issue(InvoiceNumber.Create("INV-001"), new DateOnly(2025, 1, 1), InvoiceTestData.Actor, new DateTimeOffset(2025, 1, 1, 10, 0, 0, TimeSpan.Zero));
         var second = InvoiceTestData.DraftInvoice();
         var query = new GetInvoicesQuery(InvoiceTestData.TenantId);
         _invoices.Setup(x => x.GetAllInvoicesWithLinesAsync(query.TenantId, CancellationToken.None))

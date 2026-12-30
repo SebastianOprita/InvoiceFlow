@@ -42,7 +42,7 @@ public sealed class GetInvoiceByIdQueryHandlerTests
     public async Task Handle_ComposesPaymentFieldsFromSummary_WhenSummaryExists()
     {
         var invoice = InvoiceTestData.DraftInvoice();
-        invoice.Issue(InvoiceNumber.Create("INV-001"), new DateOnly(2025, 1, 1), new DateTimeOffset(2025, 1, 1, 10, 0, 0, TimeSpan.Zero));
+        invoice.Issue(InvoiceNumber.Create("INV-001"), new DateOnly(2025, 1, 1), InvoiceTestData.Actor, new DateTimeOffset(2025, 1, 1, 10, 0, 0, TimeSpan.Zero));
         var query = new GetInvoiceByIdQuery(invoice.TenantId, invoice.Id);
         var timestamp = new DateTimeOffset(2025, 1, 2, 10, 0, 0, TimeSpan.Zero);
         var summary = InvoicePaymentSummary.Create(

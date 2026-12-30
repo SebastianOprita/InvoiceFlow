@@ -33,9 +33,13 @@ public sealed class Invoice
     public Money TaxAmount { get; private set; }
     public Money GrossAmount { get; private set; }
     public InvoiceNotes? Notes { get; private set; }
+    public Guid? IssuedBy { get; private set; }
     public DateTimeOffset? IssuedAtUtc { get; private set; }
+    public Guid CreatedBy { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; private set; }
+    public Guid? UpdatedBy { get; private set; }
     public DateTimeOffset? UpdatedAtUtc { get; private set; }
+
 
     public IReadOnlyCollection<InvoiceLine> Lines => _lines.AsReadOnly();
 
@@ -48,6 +52,7 @@ public sealed class Invoice
         Guid id,
         InvoiceCustomerSnapshot customer,
         InvoiceNotes? notes,
+        Guid createdBy,
         DateTimeOffset createdAtUtc)
     {
         TenantId = tenantId;
@@ -67,6 +72,7 @@ public sealed class Invoice
         TaxAmount = Money.Zero(customer.CurrencyCode);
         GrossAmount = Money.Zero(customer.CurrencyCode);
 
+        CreatedBy = createdBy;
         CreatedAtUtc = createdAtUtc;
     }
 
@@ -75,6 +81,7 @@ public sealed class Invoice
         Guid id,
         InvoiceCustomerSnapshot customer,
         InvoiceNotes? notes,
+        Guid createdBy,
         DateTimeOffset createdAtUtc)
     {
         ValidateTenantId(tenantId);
@@ -82,6 +89,9 @@ public sealed class Invoice
 
         if (createdAtUtc == default)
             throw new DomainException(DomainErrors.CreatedAtUtcRequired);
+
+        if (createdBy == Guid.Empty)
+            throw new DomainException(DomainErrors.CreatedByRequired);
 
         if (customer.CustomerTenantId != tenantId)
             throw new DomainException(DomainErrors.TenantMismatch);
@@ -94,6 +104,7 @@ public sealed class Invoice
             id,
             customer,
             notes,
+            createdBy,
             createdAtUtc.ToUniversalTime());
     }
 
@@ -102,9 +113,12 @@ public sealed class Invoice
 
     public void ChangeCustomer(
         InvoiceCustomerSnapshot customer,
+        Guid updatedBy,
         DateTimeOffset updatedAtUtc)
     {
         EnsureDraft();
+        ValidateUpdatedBy(updatedBy);
+        ValidateUpdatedAtUtc(updatedAtUtc);
 
         if (customer.CustomerTenantId != TenantId)
             throw new DomainException(DomainErrors.TenantMismatch);
@@ -114,25 +128,33 @@ public sealed class Invoice
 
         CopyCustomerSnapshot(customer);
 
-        MarkAsUpdated(updatedAtUtc);
+        UpdatedBy = updatedBy;
+        UpdatedAtUtc = updatedAtUtc.ToUniversalTime();
     }
 
     public void ChangePaymentTerms(
         PaymentTermDays paymentTermDays,
+        Guid updatedBy,
         DateTimeOffset updatedAtUtc)
     {
         EnsureDraft();
+        ValidateUpdatedBy(updatedBy);
+        ValidateUpdatedAtUtc(updatedAtUtc);
 
         PaymentTermDays = paymentTermDays;
 
-        MarkAsUpdated(updatedAtUtc);
+        UpdatedBy = updatedBy;
+        UpdatedAtUtc = updatedAtUtc.ToUniversalTime();
     }
 
     public void ChangeCurrency(
         CurrencyCode currencyCode,
+        Guid updatedBy,
         DateTimeOffset updatedAtUtc)
     {
         EnsureDraft();
+        ValidateUpdatedBy(updatedBy);
+        ValidateUpdatedAtUtc(updatedAtUtc);
 
         if (_lines.Count > 0)
             throw new DomainException(DomainErrors.CurrencyHasLines);
@@ -147,21 +169,26 @@ public sealed class Invoice
         TaxAmount = Money.Zero(currencyCode);
         GrossAmount = Money.Zero(currencyCode);
 
-        MarkAsUpdated(updatedAtUtc);
+        UpdatedBy = updatedBy;
+        UpdatedAtUtc = updatedAtUtc.ToUniversalTime();
     }
 
     public void ChangeNotes(
         InvoiceNotes? notes,
+        Guid updatedBy,
         DateTimeOffset updatedAtUtc)
     {
         EnsureDraft();
+        ValidateUpdatedBy(updatedBy);
+        ValidateUpdatedAtUtc(updatedAtUtc);
 
         if (Notes == notes)
             return;
 
         Notes = notes;
 
-        MarkAsUpdated(updatedAtUtc);
+        UpdatedBy = updatedBy;
+        UpdatedAtUtc = updatedAtUtc.ToUniversalTime();
     }
 
     // Manual invoice lines
@@ -175,9 +202,12 @@ public sealed class Invoice
         Money unitPrice,
         Percentage discountRate,
         Percentage taxRate,
+        Guid updatedBy,
         DateTimeOffset updatedAtUtc)
     {
         EnsureDraft();
+        ValidateUpdatedBy(updatedBy);
+        ValidateUpdatedAtUtc(updatedAtUtc);
         EnsureUniqueLineId(lineId);
         EnsureCurrencyMatches(unitPrice);
 
@@ -196,7 +226,8 @@ public sealed class Invoice
         _lines.Add(line);
 
         RecalculateTotals();
-        MarkAsUpdated(updatedAtUtc);
+        UpdatedBy = updatedBy;
+        UpdatedAtUtc = updatedAtUtc.ToUniversalTime();
 
         return line;
     }
@@ -209,9 +240,12 @@ public sealed class Invoice
         InvoiceProductSnapshot product,
         Quantity quantity,
         Percentage discountRate,
+        Guid updatedBy,
         DateTimeOffset updatedAtUtc)
     {
         EnsureDraft();
+        ValidateUpdatedBy(updatedBy);
+        ValidateUpdatedAtUtc(updatedAtUtc);
         EnsureUniqueLineId(lineId);
 
         if (product.ProductTenantId != TenantId)
@@ -234,7 +268,8 @@ public sealed class Invoice
         _lines.Add(line);
 
         RecalculateTotals();
-        MarkAsUpdated(updatedAtUtc);
+        UpdatedBy = updatedBy;
+        UpdatedAtUtc = updatedAtUtc.ToUniversalTime();
 
         return line;
     }
@@ -250,9 +285,12 @@ public sealed class Invoice
         Money unitPrice,
         Percentage discountRate,
         Percentage taxRate,
+        Guid updatedBy,
         DateTimeOffset updatedAtUtc)
     {
         EnsureDraft();
+        ValidateUpdatedBy(updatedBy);
+        ValidateUpdatedAtUtc(updatedAtUtc);
         EnsureCurrencyMatches(unitPrice);
 
         var line = GetLine(lineId);
@@ -266,15 +304,19 @@ public sealed class Invoice
             taxRate);
 
         RecalculateTotals();
-        MarkAsUpdated(updatedAtUtc);
+        UpdatedBy = updatedBy;
+        UpdatedAtUtc = updatedAtUtc.ToUniversalTime();
     }
 
     public void ReplaceLineProduct(
         Guid lineId,
         InvoiceProductSnapshot product,
+        Guid updatedBy,
         DateTimeOffset updatedAtUtc)
     {
         EnsureDraft();
+        ValidateUpdatedBy(updatedBy);
+        ValidateUpdatedAtUtc(updatedAtUtc);
 
         if (product.ProductTenantId != TenantId)
             throw new DomainException(DomainErrors.TenantMismatch);
@@ -289,14 +331,18 @@ public sealed class Invoice
         line.ReplaceProduct(product);
 
         RecalculateTotals();
-        MarkAsUpdated(updatedAtUtc);
+        UpdatedBy = updatedBy;
+        UpdatedAtUtc = updatedAtUtc.ToUniversalTime();
     }
 
     public void RemoveLine(
         Guid lineId,
+        Guid updatedBy,
         DateTimeOffset updatedAtUtc)
     {
         EnsureDraft();
+        ValidateUpdatedBy(updatedBy);
+        ValidateUpdatedAtUtc(updatedAtUtc);
 
         var line = GetLine(lineId);
 
@@ -304,15 +350,19 @@ public sealed class Invoice
 
         ReorderLines();
         RecalculateTotals();
-        MarkAsUpdated(updatedAtUtc);
+        UpdatedBy = updatedBy;
+        UpdatedAtUtc = updatedAtUtc.ToUniversalTime();
     }
 
     public void MoveLine(
         Guid lineId,
         int newPosition,
+        Guid updatedBy,
         DateTimeOffset updatedAtUtc)
     {
         EnsureDraft();
+        ValidateUpdatedBy(updatedBy);
+        ValidateUpdatedAtUtc(updatedAtUtc);
 
         if (newPosition <= 0 || newPosition > _lines.Count)
             throw new DomainException(DomainErrors.PositionInvalid);
@@ -327,15 +377,17 @@ public sealed class Invoice
         _lines.Insert(newPosition - 1, line);
 
         ReorderLines();
-        MarkAsUpdated(updatedAtUtc);
+        UpdatedBy = updatedBy;
+        UpdatedAtUtc = updatedAtUtc.ToUniversalTime();
     }
 
     // Lifecycle
     // -----------------------------------------------------------------
 
-    public void Issue(InvoiceNumber number, DateOnly issueDate, DateTimeOffset issuedAtUtc)
+    public void Issue(InvoiceNumber number, DateOnly issueDate, Guid issuedBy, DateTimeOffset issuedAtUtc)
     {
         EnsureDraft();
+        ValidateIssuedBy(issuedBy);
 
         if (issuedAtUtc == default)
             throw new DomainException(DomainErrors.IssuedAtUtcRequired);
@@ -351,12 +403,11 @@ public sealed class Invoice
 
         Number = number;
         Status = InvoiceStatus.Issued;
+        IssuedBy = issuedBy;
         IssuedAtUtc = issuedAtUtc.ToUniversalTime();
         
         IssueDate = issueDate;
         DueDate = dueDate;
-
-        MarkAsUpdated(issuedAtUtc);
     }
 
     // Internal helpers
@@ -440,19 +491,6 @@ public sealed class Invoice
             throw new DomainException(DomainErrors.InvoiceNotDraft);
     }
 
-    private void MarkAsUpdated(DateTimeOffset updatedAtUtc)
-    {
-        if (updatedAtUtc == default)
-            throw new DomainException(DomainErrors.UpdatedAtUtcRequired);
-
-        updatedAtUtc = updatedAtUtc.ToUniversalTime();
-
-        if (updatedAtUtc < CreatedAtUtc)
-            throw new DomainException(DomainErrors.UpdatedAtUtcInvalid);
-
-        UpdatedAtUtc = updatedAtUtc;
-    }
-
     private static void ValidateDates(
         DateOnly issueDate,
         DateOnly dueDate)
@@ -477,5 +515,31 @@ public sealed class Invoice
     {
         if (id == Guid.Empty)
             throw new DomainException(DomainErrors.IdRequired);
+    }
+
+    private static void ValidateUpdatedBy(Guid updatedBy)
+    {
+        if (updatedBy == Guid.Empty)
+            throw new DomainException(DomainErrors.UpdatedByRequired);
+    }
+
+    private static void ValidateIssuedBy(Guid issuedBy)
+    {
+        if (issuedBy == Guid.Empty)
+            throw new DomainException(DomainErrors.IssuedByRequired);
+    }
+
+    private void ValidateUpdatedAtUtc(DateTimeOffset updatedAtUtc)
+    {
+        if (updatedAtUtc == default)
+            throw new DomainException(DomainErrors.UpdatedAtUtcRequired);
+
+        updatedAtUtc = updatedAtUtc.ToUniversalTime();
+
+        if (updatedAtUtc < CreatedAtUtc)
+            throw new DomainException(DomainErrors.UpdatedAtUtcInvalid);
+
+        if (UpdatedAtUtc.HasValue && updatedAtUtc < UpdatedAtUtc.Value)
+            throw new DomainException(DomainErrors.UpdatedAtUtcInvalid);
     }
 }

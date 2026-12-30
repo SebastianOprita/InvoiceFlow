@@ -6,7 +6,7 @@ namespace InvoiceFlow.Invoices.Application.UnitTests;
 public sealed class AddInvoiceLineCommandValidatorTests
 {
     private readonly AddInvoiceLineCommandValidator _validator = new();
-    private static readonly AddInvoiceLineCommand ValidCommand = new("request-key", Guid.CreateVersion7(), Guid.CreateVersion7(), "PROD-001", 2m, 10m);
+    private static readonly AddInvoiceLineCommand ValidCommand = new("request-key", Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7(), "PROD-001", 2m, 10m);
 
     [Fact]
     public void Should_Not_Have_Errors_When_Command_Is_Valid()
@@ -25,6 +25,10 @@ public sealed class AddInvoiceLineCommandValidatorTests
     [Fact]
     public void Should_Have_Error_When_InvoiceId_Is_Empty()
         => _validator.TestValidate(ValidCommand with { InvoiceId = Guid.Empty }).ShouldHaveValidationErrorFor(x => x.InvoiceId);
+
+    [Fact]
+    public void Should_Have_Error_When_UpdatedBy_Is_Empty()
+        => _validator.TestValidate(ValidCommand with { UpdatedBy = Guid.Empty }).ShouldHaveValidationErrorFor(x => x.UpdatedBy);
 
     [Theory]
     [InlineData("")]

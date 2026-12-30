@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using InvoiceFlow.BuildingBlocks.Authorization;
+using InvoiceFlow.BuildingBlocks.Authorization.Claims;
 using InvoiceFlow.BuildingBlocks.Authorization.Policies;
 using InvoiceFlow.Invoices.Application;
 using MediatR;
@@ -53,7 +54,11 @@ public class InvoicesController(IMediator mediator) : ControllerBase
         [FromHeader(Name = "Idempotency-Key")][Required] string idempotencyKey,
         CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(request.ToCommand(idempotencyKey, tenantId), cancellationToken);
+        var userIdClaim = User.FindFirst(InvoiceFlowClaimTypes.UserId)?.Value;
+        if (!Guid.TryParse(userIdClaim, out var userId))
+            return Unauthorized();
+
+        var result = await mediator.Send(request.ToCommand(idempotencyKey, tenantId, userId), cancellationToken);
         return result.IsSuccess
             ? CreatedAtAction(nameof(GetById), new { tenantId, invoiceId = result.Value!.Id }, result.Value)
             : result.ToActionResult();
@@ -69,7 +74,11 @@ public class InvoicesController(IMediator mediator) : ControllerBase
         [FromHeader(Name = "Idempotency-Key")][Required] string idempotencyKey,
         CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(request.ToCommand(idempotencyKey, tenantId, invoiceId), cancellationToken);
+        var userIdClaim = User.FindFirst(InvoiceFlowClaimTypes.UserId)?.Value;
+        if (!Guid.TryParse(userIdClaim, out var userId))
+            return Unauthorized();
+
+        var result = await mediator.Send(request.ToCommand(idempotencyKey, tenantId, invoiceId, userId), cancellationToken);
         return result.IsSuccess
             ? CreatedAtAction(nameof(GetById), new { tenantId, invoiceId = result.Value!.Id }, result.Value)
             : result.ToActionResult();
@@ -83,7 +92,11 @@ public class InvoicesController(IMediator mediator) : ControllerBase
         [FromRoute][Required] Guid invoiceId,
         CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new IssueInvoiceCommand(tenantId, invoiceId), cancellationToken);
+        var userIdClaim = User.FindFirst(InvoiceFlowClaimTypes.UserId)?.Value;
+        if (!Guid.TryParse(userIdClaim, out var userId))
+            return Unauthorized();
+
+        var result = await mediator.Send(new IssueInvoiceCommand(tenantId, userId, invoiceId), cancellationToken);
         return result.ToActionResult();
     }
 }

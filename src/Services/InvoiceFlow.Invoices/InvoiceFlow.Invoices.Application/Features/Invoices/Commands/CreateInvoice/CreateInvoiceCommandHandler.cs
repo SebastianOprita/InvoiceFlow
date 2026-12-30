@@ -69,6 +69,7 @@ internal sealed class CreateInvoiceCommandHandler(
                 id: Guid.CreateVersion7(),
                 customer: customerResult.Value,
                 notes: InvoiceNotes.CreateOptional(cmd.Notes),
+                cmd.CreatedBy,
                 createdAtUtc: now);
 
             invoiceRepository.AddInvoice(invoice);

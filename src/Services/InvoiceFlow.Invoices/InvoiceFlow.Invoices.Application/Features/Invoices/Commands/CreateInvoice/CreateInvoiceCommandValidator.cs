@@ -13,6 +13,9 @@ internal sealed class CreateInvoiceCommandValidator : AbstractValidator<CreateIn
         RuleFor(x => x.TenantId)
             .NotEmpty();
 
+        RuleFor(x => x.CreatedBy)
+            .NotEmpty();
+
         RuleFor(x => x.CustomerCode)
             .NotEmpty()
             .MaximumLength(38);

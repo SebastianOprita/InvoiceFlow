@@ -86,6 +86,7 @@ internal sealed class AddInvoiceLineCommandHandler(
                     productResult.Value,
                     quantity,
                     discountRate,
+                    cmd.UpdatedBy,
                     now);
 
             idempotencyRepository.Add(
